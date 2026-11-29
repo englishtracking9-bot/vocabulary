@@ -9,6 +9,7 @@
 // 本階段只做登入與對應，不上傳、不下載任何學習紀錄（那是階段 C／D）。
 
 import { getSupabase } from './cloud.js';
+import { runSync, syncStatusText } from './sync.js';
 import { getAllProfiles, getMeta, getRecordsByProfile, setMeta } from './db.js';
 import { $main } from './state.js';
 import { esc } from './util.js';
@@ -175,8 +176,10 @@ export async function accountCardHTML() {
       ${CLOUD_IDENTITIES.map((i) => `<div class="row"><div class="row-main"><span class="row-word">${esc(i.label)}</span>
         <span class="row-zh">${links[i.key] ? `這台裝置的「${esc(nameOf(links[i.key]))}」` : '這台裝置沒有'}</span></div></div>`).join('')}
     </div>
+    <p class="hint-area" id="acct-sync-text">${esc(syncStatusText())}</p>
+    <div class="btn-row"><button class="btn primary" id="acct-sync">🔄 立即同步</button></div>
     <div class="btn-row"><button class="btn" id="acct-link">修改這台裝置的對應</button><button class="btn danger" id="acct-logout">登出</button></div>
-    <p class="hint-area">目前只完成登入（階段 B），學習紀錄還不會同步；同步會在下一階段加上。</p>
+    <p class="hint-area">學習紀錄會自動在背景同步（開 App、回到 App、每分鐘一次）。離線時照常學習，連網後自動補同步。右上角 ☁️✓＝已同步、☁️✕＝離線。</p>
   </div>`;
 }
 
@@ -187,10 +190,16 @@ export function wireAccountCard(rerender) {
     const r = await loginScreen(!getSupabase());
     if (r === 'ok' && !(await getCloudLinks())) await linkScreen();
     gateOn(false);
-    rerender();
+    location.reload(); // 重新啟動，讓背景同步開始
   };
   const link = document.getElementById('acct-link');
-  if (link) link.onclick = async () => { await linkScreen({ fromSettings: true }); rerender(); };
+  if (link) link.onclick = async () => { const ok = await linkScreen({ fromSettings: true }); if (ok) await runSync('relink'); rerender(); };
+  const sy = document.getElementById('acct-sync');
+  if (sy) sy.onclick = async () => {
+    sy.disabled = true; sy.textContent = '同步中…';
+    await runSync('manual');
+    rerender();
+  };
   const out = document.getElementById('acct-logout');
   if (out) out.onclick = async () => {
     if (!confirm('確定要登出家庭帳號？這台裝置的學習紀錄不會被刪除。')) return;

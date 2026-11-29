@@ -66,6 +66,96 @@
    ]
   },
   {
+   "day": 8,
+   "label": "第8天",
+   "wordIds": [
+    "hostile",
+    "gloomy",
+    "vanity"
+   ]
+  },
+  {
+   "day": 9,
+   "label": "第9天",
+   "wordIds": [
+    "mumble",
+    "grumble",
+    "exclaim"
+   ]
+  },
+  {
+   "day": 10,
+   "label": "第10天",
+   "wordIds": [
+    "spectator",
+    "spectacle",
+    "perspective"
+   ]
+  },
+  {
+   "day": 11,
+   "label": "第11天",
+   "wordIds": [
+    "predecessor",
+    "successor",
+    "sequence"
+   ]
+  },
+  {
+   "day": 12,
+   "label": "第12天",
+   "wordIds": [
+    "immune",
+    "contagious",
+    "prescribe"
+   ]
+  },
+  {
+   "day": 13,
+   "label": "第13天",
+   "wordIds": [
+    "divert",
+    "convert",
+    "versus"
+   ]
+  },
+  {
+   "day": 14,
+   "label": "第14天",
+   "wordIds": [
+    "propel",
+    "impulse",
+    "compulsory"
+   ]
+  },
+  {
+   "day": 15,
+   "label": "第15天",
+   "wordIds": [
+    "solitary",
+    "anonymous",
+    "alienate"
+   ]
+  },
+  {
+   "day": 16,
+   "label": "第16天",
+   "wordIds": [
+    "infer",
+    "paradox",
+    "contradict"
+   ]
+  },
+  {
+   "day": 17,
+   "label": "第17天",
+   "wordIds": [
+    "trivial",
+    "inevitable",
+    "commute"
+   ]
+  },
+  {
    "day": 0,
    "label": "範例",
    "wordIds": [
@@ -348,6 +438,396 @@
    "tip": "口訣：滿滿的 bun 麵包 → abundant",
    "example": "The region has abundant water resources.",
    "example_zh": "這個地區有豐富的水資源。"
+  },
+  "hostile": {
+   "img": "./images/cards/hostile.webp",
+   "method": "字源記憶",
+   "mnemonic": "host 在古拉丁文是「敵人、陌生人」（hostage 人質也是同一個字源）把陌生人當敵人看 → 敵對的、不友善的！",
+   "lines": [
+    "host 在古拉丁文是「敵人、陌生人」",
+    "（hostage 人質也是同一個字源）",
+    "把陌生人當敵人看 → 敵對的、不友善的！"
+   ],
+   "tip": "口訣：把客人 (host) 當敵人 → hostile",
+   "example": "The dog seemed hostile to strangers.",
+   "example_zh": "那隻狗對陌生人顯得不友善。"
+  },
+  "gloomy": {
+   "img": "./images/cards/gloomy.webp",
+   "method": "諧音記憶",
+   "mnemonic": "gloomy 念起來像「咕嚕咪」烏雲下，一隻悶悶不樂、咕嚕咕嚕的貓咪，→ 陰暗的、憂鬱的！",
+   "lines": [
+    "gloomy 念起來像「咕嚕咪」",
+    "烏雲下，一隻悶悶不樂、咕嚕咕嚕的貓咪，",
+    "→ 陰暗的、憂鬱的！"
+   ],
+   "tip": "口訣：烏雲下的咕嚕咪 → gloomy",
+   "example": "The sky was gray and gloomy.",
+   "example_zh": "天空灰暗陰沉。"
+  },
+  "vanity": {
+   "img": "./images/cards/vanity.webp",
+   "method": "字根拆解",
+   "mnemonic": "van = 空的（vanish 消失、vain 徒勞）裡面空空的，只在乎外表好不好看，→ 虛榮！",
+   "lines": [
+    "van = 空的（vanish 消失、vain 徒勞）",
+    "裡面空空的，只在乎外表好不好看，",
+    "→ 虛榮！"
+   ],
+   "tip": "口訣：內在空空 (van) 只愛照鏡子",
+   "example": "His vanity made him buy expensive clothes.",
+   "example_zh": "他的虛榮心讓他買昂貴的衣服。"
+  },
+  "mumble": {
+   "img": "./images/cards/mumble.webp",
+   "method": "拆字記憶",
+   "mnemonic": "mum = 閉嘴不說（keep mum 保持沉默）嘴巴幾乎閉著，「嗯嗯嗯」地說話，→ 咕噥、含糊地說！",
+   "lines": [
+    "mum = 閉嘴不說（keep mum 保持沉默）",
+    "嘴巴幾乎閉著，「嗯嗯嗯」地說話，",
+    "→ 咕噥、含糊地說！"
+   ],
+   "tip": "口訣：閉著嘴 (mum) 嗯嗯嗯 → mumble",
+   "example": "He mumbled an answer too quietly.",
+   "example_zh": "他含糊地小聲回答。"
+  },
+  "grumble": {
+   "img": "./images/cards/grumble.webp",
+   "method": "拆字記憶",
+   "mnemonic": "gr = 狗生氣時「grrr」的低吼聲+ mumble（咕噥）→ 一邊 grrr 一邊碎碎念，→ 抱怨、發牢騷！",
+   "lines": [
+    "gr = 狗生氣時「grrr」的低吼聲",
+    "+ mumble（咕噥）→ 一邊 grrr 一邊碎碎念，",
+    "→ 抱怨、發牢騷！"
+   ],
+   "tip": "口訣：grrr＋咕噥 (mumble) → grumble",
+   "example": "He grumbled about the cold weather.",
+   "example_zh": "他抱怨天氣寒冷。"
+  },
+  "exclaim": {
+   "img": "./images/cards/exclaim.webp",
+   "method": "字根拆解",
+   "mnemonic": "ex- = 出來　claim = 喊叫（clamor 喧鬧）驚訝得大聲「喊出來」，→ 驚叫、呼喊！",
+   "lines": [
+    "ex- = 出來　claim = 喊叫（clamor 喧鬧）",
+    "驚訝得大聲「喊出來」，",
+    "→ 驚叫、呼喊！"
+   ],
+   "tip": "口訣：喊 (claim) 出來 (ex) → exclaim",
+   "example": "She exclaimed in surprise at the gift.",
+   "example_zh": "看到禮物她驚喜地叫了出來。"
+  },
+  "spectator": {
+   "img": "./images/cards/spectator.webp",
+   "method": "字根拆解",
+   "mnemonic": "spect = 看（inspect 檢查、respect 尊敬）-ator = 做…的人 → 在旁邊「看」的人，→ 觀眾、旁觀者！",
+   "lines": [
+    "spect = 看（inspect 檢查、respect 尊敬）",
+    "-ator = 做…的人 → 在旁邊「看」的人，",
+    "→ 觀眾、旁觀者！"
+   ],
+   "tip": "口訣：看 (spect) 的人 (ator) → 觀眾",
+   "example": "The spectators cheered loudly.",
+   "example_zh": "觀眾大聲歡呼。"
+  },
+  "spectacle": {
+   "img": "./images/cards/spectacle.webp",
+   "method": "字根拆解",
+   "mnemonic": "spect = 看　-acle = 東西（像 miracle 奇蹟）非常值得「看」的東西（複數 spectacles 是眼鏡）→ 壯觀的場面、奇觀！",
+   "lines": [
+    "spect = 看　-acle = 東西（像 miracle 奇蹟）",
+    "非常值得「看」的東西（複數 spectacles 是眼鏡）",
+    "→ 壯觀的場面、奇觀！"
+   ],
+   "tip": "口訣：值得看 (spect) 的大場面",
+   "example": "The fireworks were a stunning spectacle.",
+   "example_zh": "煙火是一場壯觀的奇景。"
+  },
+  "perspective": {
+   "img": "./images/cards/perspective.webp",
+   "method": "字根拆解",
+   "mnemonic": "per- = 透過　spect = 看透過不同的角度「看」同一件事，→ 觀點、看法！",
+   "lines": [
+    "per- = 透過　spect = 看",
+    "透過不同的角度「看」同一件事，",
+    "→ 觀點、看法！"
+   ],
+   "tip": "口訣：透過 (per) 角度看 (spect) → 觀點",
+   "example": "Try to see it from my perspective.",
+   "example_zh": "試著從我的角度來看。"
+  },
+  "predecessor": {
+   "img": "./images/cards/predecessor.webp",
+   "method": "字根拆解",
+   "mnemonic": "pre- = 之前　decess = 離開（decease 去世）比你「先離開」這個位子的人，→ 前任！",
+   "lines": [
+    "pre- = 之前　decess = 離開（decease 去世）",
+    "比你「先離開」這個位子的人，",
+    "→ 前任！"
+   ],
+   "tip": "口訣：之前 (pre) 離開 (decess) 的人",
+   "example": "She learned a lot from her predecessor.",
+   "example_zh": "她從前任那裡學到很多。"
+  },
+  "successor": {
+   "img": "./images/cards/successor.webp",
+   "method": "字根拆解",
+   "mnemonic": "suc- = 在後面　cess = 走（process 過程）跟在後面「接著走」下去的人，→ 繼任者、接班人！",
+   "lines": [
+    "suc- = 在後面　cess = 走（process 過程）",
+    "跟在後面「接著走」下去的人，",
+    "→ 繼任者、接班人！"
+   ],
+   "tip": "口訣：跟在後面 (suc) 走 (cess) 的人",
+   "example": "The king named his successor.",
+   "example_zh": "國王指定了他的繼任者。"
+  },
+  "sequence": {
+   "img": "./images/cards/sequence.webp",
+   "method": "字根拆解",
+   "mnemonic": "sequ = 跟隨（consequence 後果、sequel 續集）一個「跟著」一個排好，→ 順序、一連串！",
+   "lines": [
+    "sequ = 跟隨（consequence 後果、sequel 續集）",
+    "一個「跟著」一個排好，",
+    "→ 順序、一連串！"
+   ],
+   "tip": "口訣：一個跟一個 (sequ) → 順序",
+   "example": "Follow the steps in the right sequence.",
+   "example_zh": "依照正確的順序進行步驟。"
+  },
+  "immune": {
+   "img": "./images/cards/immune.webp",
+   "method": "字根拆解",
+   "mnemonic": "im- = 不　mune = 負擔、義務「不用承擔」→ 被免除了，病菌傷不到你 → 免疫的！",
+   "lines": [
+    "im- = 不　mune = 負擔、義務",
+    "「不用承擔」→ 被免除了，",
+    "病菌傷不到你 → 免疫的！"
+   ],
+   "tip": "口訣：不用 (im) 承擔 (mune) → 免疫",
+   "example": "A healthy diet keeps your immune system strong.",
+   "example_zh": "健康飲食能維持免疫系統強健。"
+  },
+  "contagious": {
+   "img": "./images/cards/contagious.webp",
+   "method": "字根拆解",
+   "mnemonic": "con- = 一起　tag = 碰觸（contact 接觸）一「碰」到就「一起」中招，→ 接觸傳染的！",
+   "lines": [
+    "con- = 一起　tag = 碰觸（contact 接觸）",
+    "一「碰」到就「一起」中招，",
+    "→ 接觸傳染的！"
+   ],
+   "tip": "口訣：碰 (tag) 一下就一起 (con) 中",
+   "example": "The flu is highly contagious.",
+   "example_zh": "流感很容易傳染。"
+  },
+  "prescribe": {
+   "img": "./images/cards/prescribe.webp",
+   "method": "字根拆解",
+   "mnemonic": "pre- = 事先　scribe = 寫（describe 描述）醫生「事先寫」好你要吃的藥，→ 開藥方！",
+   "lines": [
+    "pre- = 事先　scribe = 寫（describe 描述）",
+    "醫生「事先寫」好你要吃的藥，",
+    "→ 開藥方！"
+   ],
+   "tip": "口訣：事先 (pre) 寫 (scribe) → 開藥",
+   "example": "The doctor prescribed some medicine.",
+   "example_zh": "醫生開了一些藥。"
+  },
+  "divert": {
+   "img": "./images/cards/divert.webp",
+   "method": "字根拆解",
+   "mnemonic": "di- = 離開　vert = 轉（vertical 的親戚）「轉」個方向「離開」原本的路，→ 使轉向、轉移！",
+   "lines": [
+    "di- = 離開　vert = 轉（vertical 的親戚）",
+    "「轉」個方向「離開」原本的路，",
+    "→ 使轉向、轉移！"
+   ],
+   "tip": "口訣：轉 (vert) 離 (di) 原路 → 轉向",
+   "example": "They diverted the river to stop the flood.",
+   "example_zh": "他們讓河水改道以阻止洪水。"
+  },
+  "convert": {
+   "img": "./images/cards/convert.webp",
+   "method": "字根拆解",
+   "mnemonic": "con- = 完全　vert = 轉「整個轉」成另一個樣子，→ 轉變、改變！",
+   "lines": [
+    "con- = 完全　vert = 轉",
+    "「整個轉」成另一個樣子，",
+    "→ 轉變、改變！"
+   ],
+   "tip": "口訣：整個 (con) 轉 (vert) → 改變",
+   "example": "They converted the garage into a room.",
+   "example_zh": "他們把車庫改成了房間。"
+  },
+  "versus": {
+   "img": "./images/cards/versus.webp",
+   "method": "字根拆解",
+   "mnemonic": "vers = 轉（reverse 反轉）兩隊「轉」過身來面對面，→ 對、對抗（比賽常寫 vs.）！",
+   "lines": [
+    "vers = 轉（reverse 反轉）",
+    "兩隊「轉」過身來面對面，",
+    "→ 對、對抗（比賽常寫 vs.）！"
+   ],
+   "tip": "口訣：轉 (vers) 過身面對面 → vs.",
+   "example": "Tonight's game is our team versus theirs.",
+   "example_zh": "今晚的比賽是我們隊對他們隊。"
+  },
+  "propel": {
+   "img": "./images/cards/propel.webp",
+   "method": "字根拆解",
+   "mnemonic": "pro- = 往前　pel = 推（propeller 螺旋槳）把東西「往前推」，→ 推進、推動！",
+   "lines": [
+    "pro- = 往前　pel = 推（propeller 螺旋槳）",
+    "把東西「往前推」，",
+    "→ 推進、推動！"
+   ],
+   "tip": "口訣：往前 (pro) 推 (pel) → 推進",
+   "example": "The engine propels the boat forward.",
+   "example_zh": "引擎推動船向前行。"
+  },
+  "impulse": {
+   "img": "./images/cards/impulse.webp",
+   "method": "字根拆解",
+   "mnemonic": "im- = 往內　pulse = 推、跳動（脈搏）心裡突然「被推」了一下，→ 衝動、一時念頭！",
+   "lines": [
+    "im- = 往內　pulse = 推、跳動（脈搏）",
+    "心裡突然「被推」了一下，",
+    "→ 衝動、一時念頭！"
+   ],
+   "tip": "口訣：心裡被推 (pulse) 一下 → 衝動",
+   "example": "She bought the dress on impulse.",
+   "example_zh": "她一時衝動買了那件洋裝。"
+  },
+  "compulsory": {
+   "img": "./images/cards/compulsory.webp",
+   "method": "字根拆解",
+   "mnemonic": "com- = 加強　puls = 驅使、推被用力「推著」一定要做，→ 強制的、必修的！",
+   "lines": [
+    "com- = 加強　puls = 驅使、推",
+    "被用力「推著」一定要做，",
+    "→ 強制的、必修的！"
+   ],
+   "tip": "口訣：被大力推 (puls) 去做 → 強制",
+   "example": "English is a compulsory subject at school.",
+   "example_zh": "英文是學校的必修科目。"
+  },
+  "solitary": {
+   "img": "./images/cards/solitary.webp",
+   "method": "字根拆解",
+   "mnemonic": "sol = 單獨（solo 獨唱、sole 唯一的）只有「一個人」，→ 獨自的、孤獨的！",
+   "lines": [
+    "sol = 單獨（solo 獨唱、sole 唯一的）",
+    "只有「一個人」，",
+    "→ 獨自的、孤獨的！"
+   ],
+   "tip": "口訣：solo 一個人 → solitary",
+   "example": "He enjoys solitary walks in the woods.",
+   "example_zh": "他喜歡獨自在林間散步。"
+  },
+  "anonymous": {
+   "img": "./images/cards/anonymous.webp",
+   "method": "字根拆解",
+   "mnemonic": "an- = 沒有　onym = 名字（synonym 同義字）「沒有名字」的，→ 匿名的、無名的！",
+   "lines": [
+    "an- = 沒有　onym = 名字（synonym 同義字）",
+    "「沒有名字」的，",
+    "→ 匿名的、無名的！"
+   ],
+   "tip": "口訣：沒有 (an) 名字 (onym) → 匿名",
+   "example": "The gift came from an anonymous donor.",
+   "example_zh": "這份禮物來自一位匿名捐贈者。"
+  },
+  "alienate": {
+   "img": "./images/cards/alienate.webp",
+   "method": "拆字記憶",
+   "mnemonic": "alien = 外人、外星人　-ate = 使…讓朋友覺得自己像「外星人」，→ 使疏遠、離間！",
+   "lines": [
+    "alien = 外人、外星人　-ate = 使…",
+    "讓朋友覺得自己像「外星人」，",
+    "→ 使疏遠、離間！"
+   ],
+   "tip": "口訣：使 (ate) 朋友變外星人 (alien)",
+   "example": "Rude words can alienate your friends.",
+   "example_zh": "無禮的話會使朋友疏遠你。"
+  },
+  "infer": {
+   "img": "./images/cards/infer.webp",
+   "method": "字根拆解",
+   "mnemonic": "in- = 進來　fer = 帶（transfer 轉移）把看到的線索「帶進」腦袋裡想，→ 推論、推斷！",
+   "lines": [
+    "in- = 進來　fer = 帶（transfer 轉移）",
+    "把看到的線索「帶進」腦袋裡想，",
+    "→ 推論、推斷！"
+   ],
+   "tip": "口訣：把線索帶 (fer) 進 (in) 腦袋",
+   "example": "From his smile, I inferred he was happy.",
+   "example_zh": "從他的微笑，我推斷他很開心。"
+  },
+  "paradox": {
+   "img": "./images/cards/paradox.webp",
+   "method": "字根拆解",
+   "mnemonic": "para- = 違反　dox = 意見（orthodox 正統）違反一般想法，卻好像又是真的，→ 悖論、矛盾的事物！",
+   "lines": [
+    "para- = 違反　dox = 意見（orthodox 正統）",
+    "違反一般想法，卻好像又是真的，",
+    "→ 悖論、矛盾的事物！"
+   ],
+   "tip": "口訣：違反 (para) 常理的意見 (dox)",
+   "example": "It is a paradox that less can be more.",
+   "example_zh": "少即是多是個耐人尋味的悖論。"
+  },
+  "contradict": {
+   "img": "./images/cards/contradict.webp",
+   "method": "字根拆解",
+   "mnemonic": "contra- = 相反　dict = 說（dictionary 字典）說的和做的「相反」，→ 與…矛盾、反駁！",
+   "lines": [
+    "contra- = 相反　dict = 說（dictionary 字典）",
+    "說的和做的「相反」，",
+    "→ 與…矛盾、反駁！"
+   ],
+   "tip": "口訣：說 (dict) 相反 (contra) 的 → 矛盾",
+   "example": "His actions contradict his words.",
+   "example_zh": "他的行為和他說的話相互矛盾。"
+  },
+  "trivial": {
+   "img": "./images/cards/trivial.webp",
+   "method": "字源記憶",
+   "mnemonic": "tri- = 三　via = 路古羅馬人在「三岔路口」閒聊的小事，→ 瑣碎的、不重要的！",
+   "lines": [
+    "tri- = 三　via = 路",
+    "古羅馬人在「三岔路口」閒聊的小事，",
+    "→ 瑣碎的、不重要的！"
+   ],
+   "tip": "口訣：三 (tri) 岔路 (via) 的閒聊 → 瑣碎",
+   "example": "Don't worry about such trivial matters.",
+   "example_zh": "別為這種瑣事煩惱。"
+  },
+  "inevitable": {
+   "img": "./images/cards/inevitable.webp",
+   "method": "字根拆解",
+   "mnemonic": "in- = 不　evit = 避開　-able = 能…的「不能避開」的，→ 不可避免的、必然的！",
+   "lines": [
+    "in- = 不　evit = 避開　-able = 能…的",
+    "「不能避開」的，",
+    "→ 不可避免的、必然的！"
+   ],
+   "tip": "口訣：不 (in) 能避開 (evit+able)",
+   "example": "Change is inevitable in life.",
+   "example_zh": "改變在人生中是不可避免的。"
+  },
+  "commute": {
+   "img": "./images/cards/commute.webp",
+   "method": "字根拆解",
+   "mnemonic": "com- = 來回　mute = 改變、移動每天在家和公司「來回移動」，→ 通勤！",
+   "lines": [
+    "com- = 來回　mute = 改變、移動",
+    "每天在家和公司「來回移動」，",
+    "→ 通勤！"
+   ],
+   "tip": "口訣：每天來回 (com) 移動 (mute)",
+   "example": "She commutes to work by train.",
+   "example_zh": "她搭火車通勤上班。"
   },
   "ponder": {
    "img": "./images/cards/ponder.webp",

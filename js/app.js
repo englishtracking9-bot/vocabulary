@@ -1,5 +1,6 @@
 // app.js — 入口：啟動、路由、身分切換、SW 註冊（G1 拆分後的常駐核心）
 import { ensureAccount } from './account.js';
+import { runSync, startSync } from './sync.js';
 import { renderCustomBooks } from './books.js';
 import { initCloud } from './cloud.js';
 import { renderCalendar } from './daily.js';
@@ -37,7 +38,11 @@ async function init() {
     await ensureProfiles();
 
     // ☁️ 階段 B：家庭帳號登入＋這台裝置的身分對應（雲端連不上時可「先離線使用」，絕不擋住學習）
-    await ensureAccount();
+    const acct = await ensureAccount();
+    // ☁️ 階段 C／D：開 App 先同步一次（最多等 6 秒，離線或太慢就先用本機資料，背景繼續同步）
+    if (acct.mode === 'cloud') {
+      await Promise.race([runSync('boot'), new Promise((r) => setTimeout(r, 6000))]);
+    }
 
     const activeId = (await getMeta('activeProfile')) || DEFAULT_PROFILES[0].id;
     State.profile = (await getProfile(activeId)) || (await getProfile(DEFAULT_PROFILES[0].id));
@@ -53,6 +58,7 @@ async function init() {
     route();
 
     registerServiceWorker();
+    if (acct.mode === 'cloud') startSync({ onRemoteChange: onRemoteSync });
     // 每日提醒：同步設定到 meta 供 SW 背景讀取，並在前景排程
     syncReminderMeta(State.profile);
     scheduleForegroundReminder(State.profile);
@@ -63,6 +69,17 @@ async function init() {
     $main().innerHTML = `<div class="card"><p>⚠️ 啟動失敗：${esc(e.message)}</p>
       <p>請確認 data/vocab.json 已產生（執行 scripts/build_vocab.py）。</p></div>`;
   }
+}
+
+// 背景同步下載到別台裝置的更新後：更新目前身分的設定與「已熟記」集合；
+// 只有在不會打斷作答的頁面才自動重畫（作答、測驗、日曆學習中不重畫）
+const SAFE_REDRAW = new Set(['#home', '#report', '#six']); // 圖卡頁（測驗在頁內進行）、單字本等不自動重畫
+async function onRemoteSync(activeTouched) {
+  if (!activeTouched || !State.profile) return;
+  const fresh = await getProfile(State.profile.id);
+  if (fresh) State.profile = fresh;
+  await refreshMastered();
+  if (SAFE_REDRAW.has(location.hash || '#home') && !document.querySelector('#modal.show')) route();
 }
 
 async function ensureProfiles() {

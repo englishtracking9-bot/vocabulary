@@ -372,3 +372,20 @@ export async function getCustomBooksByProfile(profileId) {
 export function deleteCustomBook(id) {
   return tx('customBooks', 'readwrite', (t) => { t.objectStore('customBooks').delete(id); });
 }
+
+// ---------- 雲端同步用的通用存取（sync.js 專用；只搬資料，不改任何學習規則） ----------
+// 依 by_profile 索引取某身分在某個 store 的全部資料
+export async function getAllByProfile(storeName, profileId) {
+  const db = await openDB();
+  const idx = db.transaction(storeName).objectStore(storeName).index('by_profile');
+  return reqPromise(idx.getAll(IDBKeyRange.only(profileId)));
+}
+
+// 批次寫入／刪除（同一個 transaction）
+export function putAndDeleteRows(storeName, puts, deleteKeys) {
+  return tx(storeName, 'readwrite', (t) => {
+    const s = t.objectStore(storeName);
+    (puts || []).forEach((r) => s.put(r));
+    (deleteKeys || []).forEach((k) => s.delete(k));
+  });
+}
