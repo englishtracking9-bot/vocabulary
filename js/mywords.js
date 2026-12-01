@@ -11,6 +11,7 @@ import { $main, State, refreshMastered, stageLegendHTML } from './state.js';
 import { addWordsToTag, createTag, deleteTag, getTags, renameTag, setWordTags, tagCounts, tagsOfWord } from './tags.js';
 import { esc, prettyDate, todayStr } from './util.js';
 import { getById } from './vocab.js';
+import { passportHTML } from './passport.js';
 import { attachCardHandlers, cardHTML } from './wordcard.js';
 
 
@@ -301,11 +302,13 @@ async function openWordDetail(wordId) {
   const dict = (entry.custom || (entry.example && entry.example.trim()))
     ? null : await fetchDict(entry.word.replace(/\(.*?\)/g, '').trim());
   const rec = await getRecord(State.profile.id, wordId);
+  const pp = await passportHTML(wordId, rec).catch((e) => { console.warn('單字護照', e); return ''; });
   const m = document.getElementById('modal');
   m.innerHTML = `
     <div class="modal-box">
       ${cardHTML(entry, dict)}
       <div class="row-meta">狀態：${rec ? statusBadge(rec.status) : '未加入'}　答對率：${rec && rec.attempts ? Math.round(rec.correct / rec.attempts * 100) : 0}%</div>
+      ${pp}
       ${histHTML(rec)}
       ${entry.custom ? `
       <div class="btn-row">
