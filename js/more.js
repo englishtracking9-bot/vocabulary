@@ -151,6 +151,11 @@ async function renderSettings() {
             ${[3, 6, 9, 12].map((n) => `<option value="${n}" ${(s.picDaily || 3) === n ? 'selected' : ''}>${n} 個</option>`).join('')}
           </select></label>
       </div>
+      <label>每天複習上限
+        <select id="set-revcap" class="answer-input" style="width:auto">
+          ${[20, 30, 50, 0].map((n) => `<option value="${n}" ${(s.reviewCap == null ? 30 : s.reviewCap) === n ? 'selected' : ''}>${n ? n + ' 字' : '不限'}</option>`).join('')}
+        </select></label>
+      <p class="hint-area">好幾天沒複習時，最久沒複習的先出，其餘明天接著，不會一次跳出幾百題。</p>
       <p class="hint-area">選「家長排程」後，手機不再自動排每日新字，改以家長排定或掃入的為準，避免兩套打架。</p>
       <button class="btn primary" id="set-save">儲存設定</button>
       <p id="set-status" class="hint-area"></p>
@@ -336,7 +341,9 @@ async function renderSettings() {
     const levels = [...document.querySelectorAll('.lv:checked')].map((c) => parseInt(c.value, 10));
     const dailySource = (document.querySelector('input[name="dsrc"]:checked') || {}).value || 'auto';
     const picDaily = parseInt((document.getElementById('set-picdaily') || {}).value, 10) || s.picDaily || 3;
-    p.settings = { ...s, dailyNewLimit: limit, levels: levels.length ? levels : [4, 5, 6], dailySource, picDaily };
+    const reviewCap = parseInt((document.getElementById('set-revcap') || {}).value, 10);
+    p.settings = { ...s, dailyNewLimit: limit, levels: levels.length ? levels : [4, 5, 6], dailySource, picDaily,
+      reviewCap: Number.isNaN(reviewCap) ? 30 : reviewCap };
     await putProfile(p);
     State.profile = p;
     State.session = null;

@@ -5,7 +5,7 @@ import { Daily, dispatchDaily, openDay, renderDayList, sensesWithExample } from 
 import { getDueRecords, getMeta, setMeta } from './db.js';
 import { fetchDict, speak } from './lookup.js';
 import { openWordDetail } from './mywords.js';
-import { Session, buildQueue, recordAnswer } from './quiz.js';
+import { Session, buildQueue, getTodayReviews, recordAnswer } from './quiz.js';
 import { compareSentence } from './sentence.js';
 import { $main, APP_UI_VERSION, State, refreshMastered } from './state.js';
 import { getStats } from './stats.js';
@@ -33,7 +33,9 @@ async function renderQuiz() {
 }
 
 async function renderTestHub() {
-  const due = await getDueRecords(State.profile.id, Date.now());
+  const tr = await getTodayReviews(State.profile, Date.now());
+  const due = tr.list;
+  const later = tr.total - due.length; // 超過上限、留到明天的
   const paused = await getMeta(`pausedTest::${State.profile.id}`); // G：上次「儲存並離開」的測驗
   const results = await allResults(State.profile.id);
   const recent = results.slice(0, 5);
@@ -63,7 +65,8 @@ async function renderTestHub() {
       <h3>🔁 平時複習（每日到期）</h3>
       <p class="hint-area">這些是你以前學過、依記憶規律時間到了該回來複習的字：
       答對會隔更久再出現，答錯很快再考，直到記熟為止。</p>
-      <button class="btn primary big-copy" id="start-review">▶️ 開始複習（今天到期 ${due.length} 字）</button>
+      <button class="btn primary big-copy" id="start-review">▶️ 開始複習（今天 ${due.length} 字）</button>
+      ${later > 0 ? `<p class="hint-area">到期共 ${tr.total} 字，今天上限 ${tr.cap} 字，其餘 ${later} 字明天接著複習（最久沒複習的先出）。</p>` : ''}
     </div>
 
     <div class="card section-test">

@@ -2,6 +2,7 @@
 
 import { go } from './app.js';
 import { detectNewBadges } from './badges.js';
+import { getTodayReviews } from './quiz.js';
 import { wordDayDone, ensureDayPlan, rolloverAutoPlans, trimTodayPlan } from './daily.js';
 import { getDailyLog, getDailyLogsByProfile, getDayPlan, getDueRecords, getManualGroupsByProfile, getRecordsByProfile } from './db.js';
 import { openWordDetail } from './mywords.js';
@@ -33,7 +34,7 @@ async function renderHome() {
   plans.push(...manualsToday);
   let learnTotal = 0, learnDone = 0;
   for (const p of plans) for (const id of p.group.wordIds) { learnTotal++; if (wordDayDone(p, id)) learnDone++; }
-  const due = await getDueRecords(State.profile.id, Date.now());
+  const due = (await getTodayReviews(State.profile, Date.now())).list; // 有每日上限
   const log = await getDailyLog(State.profile.id, today);
   const reviewedToday = (log && log.reviewWords ? log.reviewWords.length : 0);
   const reviewTotal = due.length + reviewedToday;

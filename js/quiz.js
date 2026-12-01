@@ -9,6 +9,19 @@ import { wordsByLevels } from './vocab.js';
 import { newRecord, applyAnswer, appendHistory, hasStudied, isMasteredFamily } from './srs.js';
 import { shuffle, interleave, todayStr } from './util.js';
 
+// 2026-12：今天的複習上限（設定 reviewCap，預設 30；0＝不限）。
+// 好幾天沒複習時，最久沒複習的先出，其餘留到明天，不會一次跳出幾百題。
+// 回傳 { list: 今天要出的到期紀錄, total: 實際到期數, cap, reviewed: 今天已複習字數 }
+export async function getTodayReviews(profile, now = Date.now()) {
+  const s = profile.settings || {};
+  const cap = s.reviewCap == null ? 30 : s.reviewCap;
+  const due = await getDueRecords(profile.id, now); // 依到期日排序：最久的在前
+  if (!cap) return { list: due, total: due.length, cap: 0, reviewed: 0 };
+  const log = await getDailyLog(profile.id, todayStr(new Date(now)));
+  const reviewed = log && log.reviewWords ? log.reviewWords.length : 0;
+  return { list: due.slice(0, Math.max(0, cap - reviewed)), total: due.length, cap, reviewed };
+}
+
 // 建立今日出題佇列。回傳 [{wordId, level, kind}]
 // kind: 'review' | 'new-lookup' | 'new-fresh'
 export async function buildQueue(profile, now = Date.now(), opts = {}) {
@@ -17,7 +30,7 @@ export async function buildQueue(profile, now = Date.now(), opts = {}) {
   const dailyNewLimit = s.dailyNewLimit || 20;
 
   // ① 今日到期複習
-  const due = await getDueRecords(pid, now);
+  const due = (await getTodayReviews(profile, now)).list;
   const reviewItems = interleave(
     due.map((r) => ({ wordId: r.wordId, level: r.level, kind: 'review' })),
     (it) => String(it.level)
@@ -123,7 +136,8 @@ export async function recordAnswer(profile, entry, correct, usedHint, secondTry,
   const wasNew = !hasStudied(rec);
 
   const src = (logMeta && logMeta.src) || '';
-  applyAnswer(rec, quality, now, { oncePerDay: src === 'pics' || src === 'speak' });
+  // 2026-12：全系統「一天只前進一格」——同一天同一個字再答對只記答對次數，不會一天刷到已熟記
+  applyAnswer(rec, quality, now, { oncePerDay: true });
   appendHistory(rec, { src: (logMeta && logMeta.src) || 'other', kind: (logMeta && logMeta.kind) || 'spelling', ok: correct }, now);
   await putRecord(rec);
 
