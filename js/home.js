@@ -2,7 +2,7 @@
 
 import { go } from './app.js';
 import { detectNewBadges } from './badges.js';
-import { wordDayDone } from './daily.js';
+import { wordDayDone, ensureDayPlan, rolloverAutoPlans, trimTodayPlan } from './daily.js';
 import { getDailyLog, getDailyLogsByProfile, getDayPlan, getDueRecords, getManualGroupsByProfile, getRecordsByProfile } from './db.js';
 import { openWordDetail } from './mywords.js';
 import { celebrateBadges, setReportDate } from './reportui.js';
@@ -25,7 +25,8 @@ async function renderHome() {
   //  今日學習 x/y ＝ 當天所有計畫（自動組＋家長手動組）已完成／總字數
   //  今日複習 x/y ＝ 今天已複習／（已複習＋尚未到期剩餘）
   const plans = [];
-  const auto = await getDayPlan(State.profile.id, today);
+  await rolloverAutoPlans(); await trimTodayPlan(); // 先順延（有上限）／修剪，首頁的數字才跟「今天要學」一致
+  const auto = await ensureDayPlan(today);
   if (auto && auto.group.wordIds.length) plans.push(auto);
   const manualsToday = (await getManualGroupsByProfile(State.profile.id))
     .filter((g) => g.date === today && g.group.wordIds.length);

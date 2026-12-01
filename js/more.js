@@ -145,6 +145,11 @@ async function renderSettings() {
       <div class="src-opts">
         <label class="chk"><input type="radio" name="dsrc" value="auto" ${(s.dailySource || 'auto') === 'auto' ? 'checked' : ''}/> ① 系統自動排（預設）</label>
         <label class="chk"><input type="radio" name="dsrc" value="parent" ${s.dailySource === 'parent' ? 'checked' : ''}/> ② 家長排程（掃碼／家長出題為準）</label>
+        <label class="chk"><input type="radio" name="dsrc" value="pics" ${s.dailySource === 'pics' ? 'checked' : ''}/> ③ 圖解記憶卡（每天固定幾個，沒學的明天接著，不累積）</label>
+        <label style="margin-left:26px">圖卡每天
+          <select id="set-picdaily" class="answer-input" style="width:auto">
+            ${[3, 6, 9, 12].map((n) => `<option value="${n}" ${(s.picDaily || 3) === n ? 'selected' : ''}>${n} 個</option>`).join('')}
+          </select></label>
       </div>
       <p class="hint-area">選「家長排程」後，手機不再自動排每日新字，改以家長排定或掃入的為準，避免兩套打架。</p>
       <button class="btn primary" id="set-save">儲存設定</button>
@@ -330,7 +335,8 @@ async function renderSettings() {
     limit = Math.max(10, Math.min(20, limit)); // 限制 10–20
     const levels = [...document.querySelectorAll('.lv:checked')].map((c) => parseInt(c.value, 10));
     const dailySource = (document.querySelector('input[name="dsrc"]:checked') || {}).value || 'auto';
-    p.settings = { ...s, dailyNewLimit: limit, levels: levels.length ? levels : [4, 5, 6], dailySource };
+    const picDaily = parseInt((document.getElementById('set-picdaily') || {}).value, 10) || s.picDaily || 3;
+    p.settings = { ...s, dailyNewLimit: limit, levels: levels.length ? levels : [4, 5, 6], dailySource, picDaily };
     await putProfile(p);
     State.profile = p;
     State.session = null;

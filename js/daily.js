@@ -10,6 +10,7 @@ import { archiveSnapshot } from './report.js';
 import { compareSentence } from './sentence.js';
 import { isIntroduced, statusBadge } from './srs.js';
 import { $main, State, refreshMastered } from './state.js';
+import { nextPicWords, picDayOf } from './piccards.js';
 import { esc, prettyDate, todayStr } from './util.js';
 import { checkAnswer, getById } from './vocab.js';
 import { attachCardHandlers, cardHTML, senseBlockHTML } from './wordcard.js';
@@ -21,8 +22,11 @@ import { attachCardHandlers, cardHTML, senseBlockHTML } from './wordcard.js';
 // 搬進今天的自動組，部分進度一併帶著；過去那天只留「已做完的字」（一個都沒做就整天清掉）。
 // 只處理系統自動組；家長手動組/QR 組（manualGroups）與家長模式的空殼（parentMode）不順延。
 // ============================================================
+// 2026-12：順延有上限——今天的系統組最多「每日單字數」個；超過的字回到字庫（之後自然會再被排到），
+// 不再越積越多（以前好幾天沒學，今天會一次堆上好幾百字）。圖卡模式的選字本身就會接續，不需要順延。
 async function rolloverAutoPlans() {
-  if (State.profile.settings.dailySource === 'parent') return 0; // 家長排程模式：手機不自動排字，也不順延
+  const src = State.profile.settings.dailySource || 'auto';
+  if (src === 'parent' || src === 'pics') return 0; // 家長排程／圖卡模式：不順延
   const today = todayStr();
   const days = await getDaysByProfile(State.profile.id);
   const pastIncomplete = days
@@ -39,12 +43,14 @@ async function rolloverAutoPlans() {
 
   const todayPlan = await ensureDayPlan(today);
   todayPlan.group.wordIds.forEach((id) => upcoming.add(id));
+  const cap = State.profile.settings.dailyNewLimit || 20;
 
   let moved = 0;
   for (const plan of pastIncomplete) {
     const doneIds = plan.group.wordIds.filter((id) => wordDayDone(plan, id));
     for (const id of plan.group.wordIds) {
       if (doneIds.includes(id) || introduced.has(id) || upcoming.has(id)) continue;
+      if (todayPlan.group.wordIds.length >= cap) continue; // 今天已滿：這個字回字庫，不再硬塞
       todayPlan.group.wordIds.push(id);
       upcoming.add(id);
       if (plan.progress[id]) todayPlan.progress[id] = plan.progress[id]; // 帶著部分進度（如拼字已過）
@@ -66,6 +72,24 @@ async function rolloverAutoPlans() {
   return moved;
 }
 
+// 已經被以前的順延塞爆的「今天」：修剪回每日單字數（先留有作答進度的字），其餘回字庫
+async function trimTodayPlan() {
+  const src = State.profile.settings.dailySource || 'auto';
+  if (src !== 'auto') return 0;
+  const plan = await getDayPlan(State.profile.id, todayStr());
+  const cap = State.profile.settings.dailyNewLimit || 20;
+  if (!plan || plan.group.wordIds.length <= cap) return 0;
+  const ids = plan.group.wordIds;
+  const withProg = ids.filter((id) => plan.progress[id]);
+  const rest = ids.filter((id) => !plan.progress[id]);
+  const keep = withProg.concat(rest).slice(0, Math.max(cap, withProg.length));
+  const removed = ids.length - keep.length;
+  plan.group.wordIds = ids.filter((id) => keep.includes(id));
+  plan.updatedAt = Date.now();
+  await putDayPlan(plan);
+  return removed;
+}
+
 // ============================================================
 // 學習日曆
 // ============================================================
@@ -74,7 +98,8 @@ const Cal = { year: null, month: null }; // month: 0-11
 async function renderCalendar() {
   const now = new Date();
   if (Cal.year == null) { Cal.year = now.getFullYear(); Cal.month = now.getMonth(); }
-  const rolled = await rolloverAutoPlans(); // E：先把過去沒做完的字順延到今天
+  const rolled = await rolloverAutoPlans(); // E：先把過去沒做完的字順延到今天（有上限）
+  await trimTodayPlan();
 
   const days = await getDaysByProfile(State.profile.id);
   const planMap = new Map(days.map((d) => [d.date, d]));
@@ -229,9 +254,39 @@ async function scheduledWordIds(exceptDate) {
   return set;
 }
 
+// 圖卡模式用：今天以後（不含 exceptDate）已排的字
+async function futureScheduledIds(exceptDate) {
+  const days = await getDaysByProfile(State.profile.id);
+  const set = new Set();
+  for (const d of days) if (d.date > exceptDate) (d.group.wordIds || []).forEach((id) => set.add(id));
+  return set;
+}
+function picMemo(wordIds) {
+  const days = [...new Set(wordIds.map((id) => picDayOf(id)).filter((d) => d != null))];
+  return days.length ? `圖解記憶卡 ${days.map((d) => (d ? `第 ${d} 天` : '範例')).join('、')}：先看圖卡口訣，再拼字、造句` : '圖解記憶卡';
+}
+
+// 今天再多學幾個（圖卡模式）
+async function addMorePicWords(plan, n = 3) {
+  const records = await getRecordsByProfile(State.profile.id);
+  const exclude = await futureScheduledIds(plan.date);
+  plan.group.wordIds.forEach((id) => exclude.add(id));
+  const more = await nextPicWords(n, records, exclude);
+  if (!more.length) { alert('圖卡的字都學過了 🎉'); return 0; }
+  plan.group.wordIds = plan.group.wordIds.concat(more);
+  plan.group.memo = picMemo(plan.group.wordIds);
+  plan.updatedAt = Date.now();
+  await putDayPlan(plan);
+  return more.length;
+}
+
 // 產生並鎖定某日的單字組（僅用於今天/未來）
 async function ensureDayPlan(dateStr) {
   let plan = await getDayPlan(State.profile.id, dateStr);
+  // 剛切到「③ 圖解記憶卡」：今天（或之後）原本系統排的組換成圖卡字（家長出題／掃碼在另外的群組，不受影響）
+  if (plan && State.profile.settings.dailySource === 'pics' && plan.source !== 'pics' && dateStr >= todayStr()) {
+    plan = null; // 下面 putDayPlan 用同一個 key 直接覆蓋
+  }
   if (!plan) {
     // L-3d：若「每日單字來源＝家長排程」，手機不自動排新字（避免與家長排定／掃入的重複）
     if (State.profile.settings.dailySource === 'parent') {
@@ -244,6 +299,18 @@ async function ensureDayPlan(dateStr) {
       return plan;
     }
     const records = await getRecordsByProfile(State.profile.id);
+    // ③ 圖解記憶卡模式：照圖卡天數順序，接著還沒學過的字往下排（每天固定幾個，沒學的明天接著學，不會累積）
+    if (State.profile.settings.dailySource === 'pics') {
+      const n = State.profile.settings.picDaily || 3;
+      const wordIds = await nextPicWords(n, records, await futureScheduledIds(dateStr));
+      plan = {
+        key: dayKey(State.profile.id, dateStr), profileId: State.profile.id, date: dateStr,
+        group: { wordIds, memo: picMemo(wordIds), memos: [], label: '圖解記憶卡', groupKey: null },
+        source: 'pics', readDone: false, progress: {}, createdAt: Date.now(), updatedAt: Date.now(),
+      };
+      await putDayPlan(plan);
+      return plan;
+    }
     const excludeWordIds = await scheduledWordIds(dateStr);
     const group = formDailyGroup(State.profile, records, State.profile.settings.dailyNewLimit, { excludeWordIds });
     plan = {
@@ -258,7 +325,7 @@ async function ensureDayPlan(dateStr) {
 async function openDay(dateStr) {
   if (location.hash !== '#calendar') location.hash = '#calendar';
   const isPast = dateStr < todayStr();
-  if (dateStr === todayStr()) await rolloverAutoPlans(); // E：從首頁等捷徑直接開今天也要先順延
+  if (dateStr === todayStr()) { await rolloverAutoPlans(); await trimTodayPlan(); } // E：從首頁等捷徑直接開今天也要先順延
   let autoPlan = await getDayPlan(State.profile.id, dateStr);
   const manuals = await getManualGroupsByDate(State.profile.id, dateStr);
 
@@ -272,7 +339,7 @@ async function openDay(dateStr) {
     return;
   }
   // 今天 / 未來：若無自動組則生成並鎖定
-  if (!autoPlan && !isPast) autoPlan = await ensureDayPlan(dateStr);
+  if (!isPast) autoPlan = await ensureDayPlan(dateStr); // 已有就直接回傳；圖卡模式會換掉舊的系統組
 
   const groups = [];
   if (autoPlan && autoPlan.group.wordIds.length) groups.push(autoPlan);
@@ -391,12 +458,14 @@ async function renderDayList() {
   const memoText = isGroup ? `群組測驗：先讀一遍，再${flowText}`
     : isManual ? `手動單字組（${prettyDate(plan.date)}）：先讀一遍，再${flowText}`
       : '本組共同記憶點：' + esc(plan.group.memo);
+  const canAddMore = plan.source === 'pics' && Daily.date === todayStr();
   $main().innerHTML = `
     <div class="card memo-card">
       <div class="daily-top">
         <button class="btn" id="back-cal">${isGroup ? '‹ 群組' : '‹ 日曆'}</button>
         <b>${title}</b>
       </div>
+      ${canAddMore ? '<div class="btn-row"><button class="btn" id="day-more">➕ 今天再多學 3 個字</button></div>' : ''}
       <div class="memo">💡 ${memoText}</div>
       <div class="row-meta">進度：${doneCount}/${total} 字完成${rateLine}${isPast ? '（純查看，可重練）' : ''}</div>
     </div>
@@ -412,6 +481,12 @@ async function renderDayList() {
     row.onclick = (ev) => { if (ev.target.closest('[data-say]')) return; openWordDetail(row.dataset.id); };
   });
   document.getElementById('back-cal').onclick = () => (isGroup ? renderGroups() : backFromDayList());
+  const moreBtn = document.getElementById('day-more');
+  if (moreBtn) moreBtn.onclick = async () => {
+    moreBtn.disabled = true;
+    const n = await addMorePicWords(plan, 3);
+    if (n) renderDayList(); else moreBtn.disabled = false;
+  };
   // 📖 再讀一次：純瀏覽（英文/中文/詞性/發音/例句/記憶聯想），不動進度、讀完回清單
   document.getElementById('day-read').onclick = () => { Daily.browse = true; renderReadList(); };
   document.getElementById('day-start').onclick = async () => {
@@ -763,4 +838,4 @@ function renderDayDone() {
     </div>`;
   document.getElementById('back-cal').onclick = () => dailyBack();
 }
-export { Cal, renderCalendar, shiftMonth, dayStatus, wordDayDone, wordNeedsSpelling, wordNeedsSentence, rolloverAutoPlans, Daily, persistPlan, dailyBack, backFromDayList, scheduledWordIds, ensureDayPlan, openDay, enterGroupStudy, renderDayMenu, renderDayList, dispatchDaily, renderReadList, startSpelling, dailySpellingShow, dailySpellingSubmit, sensesWithExample, startSentence, dailySentenceShow, dailySentenceSubmit, saveAndExitDaily, renderDayDone };
+export { trimTodayPlan, Cal, renderCalendar, shiftMonth, dayStatus, wordDayDone, wordNeedsSpelling, wordNeedsSentence, rolloverAutoPlans, Daily, persistPlan, dailyBack, backFromDayList, scheduledWordIds, ensureDayPlan, openDay, enterGroupStudy, renderDayMenu, renderDayList, dispatchDaily, renderReadList, startSpelling, dailySpellingShow, dailySpellingSubmit, sensesWithExample, startSentence, dailySentenceShow, dailySentenceSubmit, saveAndExitDaily, renderDayDone };

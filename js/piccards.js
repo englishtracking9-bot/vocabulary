@@ -8,7 +8,7 @@ import { SPEAK_PASS, loadPicScores, startPicTest, startSpeakTest } from './picqu
 import { createManualGroup, openScheduleModal } from './parent.js';
 import { $main, State } from './state.js';
 import { getRecordsByProfile } from './db.js';
-import { displayCategory, STATUS_LABEL } from './srs.js';
+import { displayCategory, isIntroduced, STATUS_LABEL } from './srs.js';
 import { esc, prettyDate, todayStr } from './util.js';
 import { getById } from './vocab.js';
 
@@ -30,6 +30,29 @@ async function loadPicCards() {
 
 function picCardOf(wordId) {
   return (_data && _data.cards && _data.cards[wordId]) || null;
+}
+
+// 這個字是圖卡第幾天（0＝範例；不是圖卡字回 null）
+function picDayOf(wordId) {
+  for (const d of (_data && _data.days) || []) if ((d.wordIds || []).includes(wordId)) return d.day;
+  return null;
+}
+
+// 「今天要學」圖卡模式：依圖卡天數順序（第 1 天…最後，範例放最後），挑 n 個還沒學過的字
+async function nextPicWords(n, records, exclude = new Set()) {
+  const data = await loadPicCards();
+  const recMap = new Map((records || []).map((r) => [r.wordId, r]));
+  const days = (data.days || []).slice().sort((a, b) => (a.day || 999) - (b.day || 999));
+  const out = [];
+  for (const d of days) {
+    for (const id of d.wordIds || []) {
+      if (out.length >= n) return out;
+      const r = recMap.get(id);
+      if ((r && isIntroduced(r)) || exclude.has(id) || out.includes(id)) continue;
+      out.push(id);
+    }
+  }
+  return out;
 }
 
 function addDays(dateStr, n) {
@@ -377,4 +400,4 @@ async function renderPicList() {
   });
 }
 
-export { loadPicCards, picCardOf, renderPicCards, picCardBlockHTML, attachPicHandlers, openZoom };
+export { loadPicCards, picCardOf, picDayOf, nextPicWords, renderPicCards, picCardBlockHTML, attachPicHandlers, openZoom };
