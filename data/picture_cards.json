@@ -156,6 +156,96 @@
    ]
   },
   {
+   "day": 18,
+   "label": "第18天",
+   "wordIds": [
+    "expire",
+    "mortal",
+    "revive"
+   ]
+  },
+  {
+   "day": 19,
+   "label": "第19天",
+   "wordIds": [
+    "supervise",
+    "envision",
+    "prospect"
+   ]
+  },
+  {
+   "day": 20,
+   "label": "第20天",
+   "wordIds": [
+    "dictate",
+    "verdict",
+    "auditorium"
+   ]
+  },
+  {
+   "day": 21,
+   "label": "第21天",
+   "wordIds": [
+    "manuscript",
+    "manipulate",
+    "beneficial"
+   ]
+  },
+  {
+   "day": 22,
+   "label": "第22天",
+   "wordIds": [
+    "distract",
+    "extract",
+    "detain"
+   ]
+  },
+  {
+   "day": 23,
+   "label": "第23天",
+   "wordIds": [
+    "aspire",
+    "sustain",
+    "avert"
+   ]
+  },
+  {
+   "day": 24,
+   "label": "第24天",
+   "wordIds": [
+    "thermometer",
+    "diameter",
+    "symmetry"
+   ]
+  },
+  {
+   "day": 25,
+   "label": "第25天",
+   "wordIds": [
+    "exterior",
+    "interior",
+    "transparent"
+   ]
+  },
+  {
+   "day": 26,
+   "label": "第26天",
+   "wordIds": [
+    "pedal",
+    "chronic",
+    "juvenile"
+   ]
+  },
+  {
+   "day": 27,
+   "label": "第27天",
+   "wordIds": [
+    "conform",
+    "reverse",
+    "subtle"
+   ]
+  },
+  {
    "day": 0,
    "label": "範例",
    "wordIds": [
@@ -828,6 +918,396 @@
    "tip": "口訣：每天來回 (com) 移動 (mute)",
    "example": "She commutes to work by train.",
    "example_zh": "她搭火車通勤上班。"
+  },
+  "expire": {
+   "img": "./images/cards/expire.webp",
+   "method": "字根拆解",
+   "mnemonic": "ex- = 出　spire = 呼吸（respire 呼吸）「呼出」最後一口氣 → 本來是斷氣，東西的期限「斷氣」了 → 到期、屆滿！",
+   "lines": [
+    "ex- = 出　spire = 呼吸（respire 呼吸）",
+    "「呼出」最後一口氣 → 本來是斷氣，",
+    "東西的期限「斷氣」了 → 到期、屆滿！"
+   ],
+   "tip": "口訣：呼出 (ex+spire) 最後一口氣 → 到期",
+   "example": "My passport will expire next month.",
+   "example_zh": "我的護照下個月就要到期了。"
+  },
+  "mortal": {
+   "img": "./images/cards/mortal.webp",
+   "method": "字根拆解",
+   "mnemonic": "mort = 死（mortgage 房貸也有 mort）-al = …的 → 「會死的」，→ 終將一死的；凡人！",
+   "lines": [
+    "mort = 死（mortgage 房貸也有 mort）",
+    "-al = …的 → 「會死的」，",
+    "→ 終將一死的；凡人！"
+   ],
+   "tip": "口訣：mort＝死 → 人都是 mortal",
+   "example": "All humans are mortal.",
+   "example_zh": "所有人終將一死。"
+  },
+  "revive": {
+   "img": "./images/cards/revive.webp",
+   "method": "字根拆解",
+   "mnemonic": "re- = 再　viv = 活（vivid 生動、survive 存活）讓它「再活」過來，→ 使甦醒、復活、復興！",
+   "lines": [
+    "re- = 再　viv = 活（vivid 生動、survive 存活）",
+    "讓它「再活」過來，",
+    "→ 使甦醒、復活、復興！"
+   ],
+   "tip": "口訣：再 (re) 活 (viv) 過來 → revive",
+   "example": "The doctor managed to revive the patient.",
+   "example_zh": "醫生成功救活了病人。"
+  },
+  "supervise": {
+   "img": "./images/cards/supervise.webp",
+   "method": "字根拆解",
+   "mnemonic": "super- = 在上面　vise = 看（vision 視力）坐在「上面」往下「看」著大家，→ 監督、管理！",
+   "lines": [
+    "super- = 在上面　vise = 看（vision 視力）",
+    "坐在「上面」往下「看」著大家，",
+    "→ 監督、管理！"
+   ],
+   "tip": "口訣：從上面 (super) 看 (vise) → 監督",
+   "example": "A teacher supervised the exam.",
+   "example_zh": "一位老師監考。"
+  },
+  "envision": {
+   "img": "./images/cards/envision.webp",
+   "method": "字根拆解",
+   "mnemonic": "en- = 使、進入　vision = 看見、視野還沒發生，先在腦海裡「看見」它，→ 展望、設想！",
+   "lines": [
+    "en- = 使、進入　vision = 看見、視野",
+    "還沒發生，先在腦海裡「看見」它，",
+    "→ 展望、設想！"
+   ],
+   "tip": "口訣：在腦中看見 (vision) → envision",
+   "example": "He envisions a cleaner future.",
+   "example_zh": "他展望一個更乾淨的未來。"
+  },
+  "prospect": {
+   "img": "./images/cards/prospect.webp",
+   "method": "字根拆解",
+   "mnemonic": "pro- = 向前　spect = 看（第 10 天的老朋友）「往前看」看到的未來，→ 前景、可能性！",
+   "lines": [
+    "pro- = 向前　spect = 看（第 10 天的老朋友）",
+    "「往前看」看到的未來，",
+    "→ 前景、可能性！"
+   ],
+   "tip": "口訣：往前 (pro) 看 (spect) → 前景",
+   "example": "The prospect of a holiday made us happy.",
+   "example_zh": "放假的期待讓我們很開心。"
+  },
+  "dictate": {
+   "img": "./images/cards/dictate.webp",
+   "method": "字根拆解",
+   "mnemonic": "dict = 說（dictionary 字典）　-ate = 做老師「說」出來，你照著寫，→ 口述、聽寫！",
+   "lines": [
+    "dict = 說（dictionary 字典）　-ate = 做",
+    "老師「說」出來，你照著寫，",
+    "→ 口述、聽寫！"
+   ],
+   "tip": "口訣：老師說 (dict)、我來寫 → 聽寫",
+   "example": "The teacher dictated a short paragraph.",
+   "example_zh": "老師口述了一小段文字讓大家聽寫。"
+  },
+  "verdict": {
+   "img": "./images/cards/verdict.webp",
+   "method": "字根拆解",
+   "mnemonic": "ver = 真實（very 真的）　dict = 說法官最後「說出真相」，→ 判決、裁定！",
+   "lines": [
+    "ver = 真實（very 真的）　dict = 說",
+    "法官最後「說出真相」，",
+    "→ 判決、裁定！"
+   ],
+   "tip": "口訣：說出 (dict) 真相 (ver) → 判決",
+   "example": "The jury gave its verdict.",
+   "example_zh": "陪審團做出了裁決。"
+  },
+  "auditorium": {
+   "img": "./images/cards/auditorium.webp",
+   "method": "字根拆解",
+   "mnemonic": "audi = 聽（audio 聲音、audience 聽眾）-torium = 場所 → 大家一起「聽」的地方，→ 禮堂、觀眾席！",
+   "lines": [
+    "audi = 聽（audio 聲音、audience 聽眾）",
+    "-torium = 場所 → 大家一起「聽」的地方，",
+    "→ 禮堂、觀眾席！"
+   ],
+   "tip": "口訣：聽 (audi) 的場所 (torium) → 禮堂",
+   "example": "The concert was held in the auditorium.",
+   "example_zh": "音樂會在禮堂舉行。"
+  },
+  "manuscript": {
+   "img": "./images/cards/manuscript.webp",
+   "method": "字根拆解",
+   "mnemonic": "manu = 手（manual 手動的）　script = 寫作家用「手」「寫」出來的稿子，→ 手稿、原稿！",
+   "lines": [
+    "manu = 手（manual 手動的）　script = 寫",
+    "作家用「手」「寫」出來的稿子，",
+    "→ 手稿、原稿！"
+   ],
+   "tip": "口訣：手 (manu) 寫 (script) 的稿 → 手稿",
+   "example": "The writer sent her manuscript to a publisher.",
+   "example_zh": "作家把手稿寄給了出版商。"
+  },
+  "manipulate": {
+   "img": "./images/cards/manipulate.webp",
+   "method": "字根拆解",
+   "mnemonic": "manu = 手（變成 mani）　pul = 拉用「手」在上面「拉」線，讓別人照你的意思動，→ 操縱、操控！",
+   "lines": [
+    "manu = 手（變成 mani）　pul = 拉",
+    "用「手」在上面「拉」線，讓別人照你的意思動，",
+    "→ 操縱、操控！"
+   ],
+   "tip": "口訣：用手 (mani) 拉 (pul) 線 → 操縱",
+   "example": "He tried to manipulate his friends.",
+   "example_zh": "他試圖操控他的朋友。"
+  },
+  "beneficial": {
+   "img": "./images/cards/beneficial.webp",
+   "method": "字根拆解",
+   "mnemonic": "bene = 好（benefit 好處）　fic = 做-ial = …的 → 「做好事」的，→ 有益的、有利的！",
+   "lines": [
+    "bene = 好（benefit 好處）　fic = 做",
+    "-ial = …的 → 「做好事」的，",
+    "→ 有益的、有利的！"
+   ],
+   "tip": "口訣：做 (fic) 好事 (bene) → 有益的",
+   "example": "Exercise is beneficial to your health.",
+   "example_zh": "運動對你的健康有益。"
+  },
+  "distract": {
+   "img": "./images/cards/distract.webp",
+   "method": "字根拆解",
+   "mnemonic": "dis- = 分開　tract = 拉（tractor 拖拉機）把你的注意力「拉開」，→ 使分心！",
+   "lines": [
+    "dis- = 分開　tract = 拉（tractor 拖拉機）",
+    "把你的注意力「拉開」，",
+    "→ 使分心！"
+   ],
+   "tip": "口訣：注意力被拉 (tract) 開 (dis) → 分心",
+   "example": "Loud music can distract you from studying.",
+   "example_zh": "大聲的音樂會讓你念書分心。"
+  },
+  "extract": {
+   "img": "./images/cards/extract.webp",
+   "method": "字根拆解",
+   "mnemonic": "ex- = 出　tract = 拉把東西從裡面「拉出來」，→ 提取、拔出（牙醫拔牙也用它）！",
+   "lines": [
+    "ex- = 出　tract = 拉",
+    "把東西從裡面「拉出來」，",
+    "→ 提取、拔出（牙醫拔牙也用它）！"
+   ],
+   "tip": "口訣：拉 (tract) 出來 (ex) → 提取、拔出",
+   "example": "They extract oil from olives.",
+   "example_zh": "他們從橄欖中提煉油。"
+  },
+  "detain": {
+   "img": "./images/cards/detain.webp",
+   "method": "字根拆解",
+   "mnemonic": "de- = 往下、留下　tain = 拿住（contain 包含）把人「拿住」不讓走，→ 拘留、扣留、耽擱！",
+   "lines": [
+    "de- = 往下、留下　tain = 拿住（contain 包含）",
+    "把人「拿住」不讓走，",
+    "→ 拘留、扣留、耽擱！"
+   ],
+   "tip": "口訣：拿住 (tain) 留下 (de) → 拘留、耽擱",
+   "example": "The police detained the suspect for questioning.",
+   "example_zh": "警方拘留嫌犯以進行偵訊。"
+  },
+  "aspire": {
+   "img": "./images/cards/aspire.webp",
+   "method": "字根拆解",
+   "mnemonic": "a- = 朝向　spire = 呼吸（第 18 天 expire 的親戚）朝著夢想用力「呼吸」、喘著氣往上爬，→ 渴望、立志！",
+   "lines": [
+    "a- = 朝向　spire = 呼吸（第 18 天 expire 的親戚）",
+    "朝著夢想用力「呼吸」、喘著氣往上爬，",
+    "→ 渴望、立志！"
+   ],
+   "tip": "口訣：朝 (a) 夢想用力呼吸 (spire)",
+   "example": "She aspires to become a scientist.",
+   "example_zh": "她立志成為科學家。"
+  },
+  "sustain": {
+   "img": "./images/cards/sustain.webp",
+   "method": "字根拆解",
+   "mnemonic": "sus- = 在下面　tain = 拿住、撐住從「下面」把東西「撐住」，→ 維持、支撐！",
+   "lines": [
+    "sus- = 在下面　tain = 拿住、撐住",
+    "從「下面」把東西「撐住」，",
+    "→ 維持、支撐！"
+   ],
+   "tip": "口訣：在下面 (sus) 撐住 (tain) → 維持",
+   "example": "Plants need water to sustain life.",
+   "example_zh": "植物需要水來維持生命。"
+  },
+  "avert": {
+   "img": "./images/cards/avert.webp",
+   "method": "字根拆解",
+   "mnemonic": "a- = 離開　vert = 轉（第 13 天 divert 的親戚）及時「轉開」，不撞上去，→ 避免、防止！",
+   "lines": [
+    "a- = 離開　vert = 轉（第 13 天 divert 的親戚）",
+    "及時「轉開」，不撞上去，",
+    "→ 避免、防止！"
+   ],
+   "tip": "口訣：轉 (vert) 開 (a) → 避免災難",
+   "example": "Quick action averted a disaster.",
+   "example_zh": "迅速的行動避免了一場災難。"
+  },
+  "thermometer": {
+   "img": "./images/cards/thermometer.webp",
+   "method": "字根拆解",
+   "mnemonic": "thermo = 熱（thermos 保溫瓶）　meter = 測量量「熱」的工具，→ 溫度計、體溫計！",
+   "lines": [
+    "thermo = 熱（thermos 保溫瓶）　meter = 測量",
+    "量「熱」的工具，",
+    "→ 溫度計、體溫計！"
+   ],
+   "tip": "口訣：量 (meter) 熱 (thermo) → 溫度計",
+   "example": "The thermometer showed thirty degrees.",
+   "example_zh": "溫度計顯示三十度。"
+  },
+  "diameter": {
+   "img": "./images/cards/diameter.webp",
+   "method": "字根拆解",
+   "mnemonic": "dia- = 穿過（dialogue 對話）　meter = 測量「穿過」圓心「量」過去的長度，→ 直徑！",
+   "lines": [
+    "dia- = 穿過（dialogue 對話）　meter = 測量",
+    "「穿過」圓心「量」過去的長度，",
+    "→ 直徑！"
+   ],
+   "tip": "口訣：穿過 (dia) 圓心量 (meter) → 直徑",
+   "example": "The circle has a diameter of ten centimeters.",
+   "example_zh": "這個圓的直徑是十公分。"
+  },
+  "symmetry": {
+   "img": "./images/cards/symmetry.webp",
+   "method": "字根拆解",
+   "mnemonic": "sym- = 相同（sympathy 同感）　metry = 測量兩邊「量」起來都「一樣」，→ 對稱、勻稱！",
+   "lines": [
+    "sym- = 相同（sympathy 同感）　metry = 測量",
+    "兩邊「量」起來都「一樣」，",
+    "→ 對稱、勻稱！"
+   ],
+   "tip": "口訣：兩邊量 (metry) 起來相同 (sym)",
+   "example": "The building has perfect symmetry.",
+   "example_zh": "這棟建築完全對稱。"
+  },
+  "exterior": {
+   "img": "./images/cards/exterior.webp",
+   "method": "字根拆解",
+   "mnemonic": "ex- = 外面（exit 出口）-terior = 「…的那一邊」→ 外面那一邊，→ 外部、外觀！",
+   "lines": [
+    "ex- = 外面（exit 出口）",
+    "-terior = 「…的那一邊」→ 外面那一邊，",
+    "→ 外部、外觀！"
+   ],
+   "tip": "口訣：ex 在外面 → exterior 外部",
+   "example": "The exterior of the house is painted blue.",
+   "example_zh": "這房子的外觀漆成藍色。"
+  },
+  "interior": {
+   "img": "./images/cards/interior.webp",
+   "method": "字根拆解",
+   "mnemonic": "in- = 裡面（inside）-terior = 「…的那一邊」→ 裡面那一邊，→ 內部、室內！（和 exterior 一對）",
+   "lines": [
+    "in- = 裡面（inside）",
+    "-terior = 「…的那一邊」→ 裡面那一邊，",
+    "→ 內部、室內！（和 exterior 一對）"
+   ],
+   "tip": "口訣：in 在裡面 → interior 室內",
+   "example": "The interior of the car is clean.",
+   "example_zh": "車子的內部很乾淨。"
+  },
+  "transparent": {
+   "img": "./images/cards/transparent.webp",
+   "method": "字根拆解",
+   "mnemonic": "trans- = 穿過　parent ← par = 出現、看得見（appear）視線可以「穿過」它，一眼就「看得見」，→ 透明的、清澈的！",
+   "lines": [
+    "trans- = 穿過　parent ← par = 出現、看得見（appear）",
+    "視線可以「穿過」它，一眼就「看得見」，",
+    "→ 透明的、清澈的！"
+   ],
+   "tip": "口訣：穿過 (trans) 就看得見 (par)",
+   "example": "The water was clear and transparent.",
+   "example_zh": "水清澈又透明。"
+  },
+  "pedal": {
+   "img": "./images/cards/pedal.webp",
+   "method": "字根拆解",
+   "mnemonic": "ped = 腳（第 6 天 pedestrian 的親戚）用「腳」踩的東西，→ 踏板；踩踏板！",
+   "lines": [
+    "ped = 腳（第 6 天 pedestrian 的親戚）",
+    "用「腳」踩的東西，",
+    "→ 踏板；踩踏板！"
+   ],
+   "tip": "口訣：用腳 (ped) 踩的 → pedal",
+   "example": "He pushed the pedal to speed up.",
+   "example_zh": "他踩下踏板加速。"
+  },
+  "chronic": {
+   "img": "./images/cards/chronic.webp",
+   "method": "字根拆解",
+   "mnemonic": "chron = 時間（chronicle 編年史）拖了很長一段「時間」都沒好，→ 慢性的、長期的！",
+   "lines": [
+    "chron = 時間（chronicle 編年史）",
+    "拖了很長一段「時間」都沒好，",
+    "→ 慢性的、長期的！"
+   ],
+   "tip": "口訣：拖很久時間 (chron) → 慢性的",
+   "example": "He suffers from chronic back pain.",
+   "example_zh": "他有慢性背痛。"
+  },
+  "juvenile": {
+   "img": "./images/cards/juvenile.webp",
+   "method": "字根拆解",
+   "mnemonic": "juven = 年輕（junior 年紀較小的、rejuvenate 回春）跟「年輕人」有關的，→ 少年的、青少年的！",
+   "lines": [
+    "juven = 年輕（junior 年紀較小的、rejuvenate 回春）",
+    "跟「年輕人」有關的，",
+    "→ 少年的、青少年的！"
+   ],
+   "tip": "口訣：juven＝年輕 → 青少年的",
+   "example": "The book is written for a juvenile audience.",
+   "example_zh": "這本書是為青少年讀者寫的。"
+  },
+  "conform": {
+   "img": "./images/cards/conform.webp",
+   "method": "字根拆解",
+   "mnemonic": "con- = 一起、相同　form = 形狀（uniform 制服）和大家變成「同一個形狀」，→ 遵守（規定）、順應！",
+   "lines": [
+    "con- = 一起、相同　form = 形狀（uniform 制服）",
+    "和大家變成「同一個形狀」，",
+    "→ 遵守（規定）、順應！"
+   ],
+   "tip": "口訣：和大家同 (con) 形狀 (form) → 遵守",
+   "example": "Students must conform to the dress code.",
+   "example_zh": "學生必須遵守服裝規定。"
+  },
+  "reverse": {
+   "img": "./images/cards/reverse.webp",
+   "method": "字根拆解",
+   "mnemonic": "re- = 往回　vers = 轉（versatile、versus 的親戚）「轉」個方向「往回」走，→ 倒退、倒車、撤銷！",
+   "lines": [
+    "re- = 往回　vers = 轉（versatile、versus 的親戚）",
+    "「轉」個方向「往回」走，",
+    "→ 倒退、倒車、撤銷！"
+   ],
+   "tip": "口訣：往回 (re) 轉 (vers) → 倒車、撤銷",
+   "example": "He reversed the car into the garage.",
+   "example_zh": "他把車倒進了車庫。"
+  },
+  "subtle": {
+   "img": "./images/cards/subtle.webp",
+   "method": "趣味記憶",
+   "mnemonic": "subtle 的 b 不發音（念 /ˈsʌtl/）連拼字都藏了一個看不見的 b，→ 微妙的、不易察覺的！",
+   "lines": [
+    "subtle 的 b 不發音（念 /ˈsʌtl/）",
+    "連拼字都藏了一個看不見的 b，",
+    "→ 微妙的、不易察覺的！"
+   ],
+   "tip": "口訣：看不見的 b → 微妙的 subtle",
+   "example": "There was a subtle change in her tone.",
+   "example_zh": "她的語氣有了微妙的變化。"
   },
   "ponder": {
    "img": "./images/cards/ponder.webp",

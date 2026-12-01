@@ -6,7 +6,9 @@ import { go } from './app.js';
 import { openWordDetail } from './mywords.js';
 import { SPEAK_PASS, loadPicScores, startPicTest, startSpeakTest } from './picquiz.js';
 import { createManualGroup, openScheduleModal } from './parent.js';
-import { $main } from './state.js';
+import { $main, State } from './state.js';
+import { getRecordsByProfile } from './db.js';
+import { displayCategory, STATUS_LABEL } from './srs.js';
 import { esc, prettyDate, todayStr } from './util.js';
 import { getById } from './vocab.js';
 
@@ -88,6 +90,7 @@ async function renderPicCards() {
     <div class="card">
       <div class="daily-top"><button class="btn" id="pc-back">‹ 首頁</button><b>🖼️ 圖解記憶卡</b></div>
       <p class="hint-area">學測 Level 5–6 難字，用諧音或字根拆解畫成圖卡。一天 3 張；點圖片可全螢幕放大（雙指縮放、點兩下放大），長按圖片可以存到手機。</p>
+      <div class="btn-row"><button class="btn" id="pc-list">📋 單字清單（${days.reduce((n, d) => n + d.wordIds.length, 0)} 字・進度一覽）</button></div>
       <div class="pc-tabs">${tabs}</div>
     </div>
     ${cur && cur.wordIds.length ? `<div class="card">
@@ -115,6 +118,7 @@ async function renderPicCards() {
     </div>`;
 
   document.getElementById('pc-back').onclick = () => go('#home');
+  document.getElementById('pc-list').onclick = () => { renderPicList(); window.scrollTo(0, 0); };
   $main().querySelectorAll('.pc-tab').forEach((b) => {
     b.onclick = () => { _day = Number(b.dataset.day); renderPicCards(); window.scrollTo(0, 0); };
   });
@@ -297,6 +301,79 @@ function attachPicHandlers() {
       img.onclick = () => openZoom(img.src);
       b.replaceWith(img);
     };
+  });
+}
+
+// ---------- 📋 單字清單：每天哪些字、Level、6000 學習狀態、圖卡三項成績 ----------
+let _listFilter = 'all';
+async function renderPicList() {
+  const data = await loadPicCards();
+  const days = data.days || [];
+  const scores = await loadPicScores();
+  const recs = new Map((await getRecordsByProfile(State.profile.id)).map((r) => [r.wordId, r]));
+  const picPassed = (id) => {
+    const w = scores[id] || {};
+    return !!(w.spell && w.spell.ok && w.sentence && w.sentence.ok && w.speak && w.speak.total >= SPEAK_PASS);
+  };
+  const picTouched = (id) => !!scores[id];
+  const cat = (id) => { const r = recs.get(id); return r ? displayCategory(r.status) : null; };
+
+  const all = days.flatMap((d) => d.wordIds);
+  const nPass = all.filter(picPassed).length;
+  const nTouched = all.filter(picTouched).length;
+  const nMastered = all.filter((id) => ['mastered', 'proficient'].includes(cat(id))).length;
+
+  const keep = (id) => _listFilter === 'all' ? true
+    : _listFilter === 'todo' ? !picPassed(id)
+    : _listFilter === 'done' ? picPassed(id)
+    : !picTouched(id);
+  const mini = (id) => {
+    const w = scores[id] || {};
+    const m = (r, ok) => (!r ? '<i class="pl-m none">–</i>' : `<i class="pl-m ${ok ? 'ok' : 'ng'}">${ok ? '✔' : '✘'}</i>`);
+    const sp = w.speak ? `<i class="pl-m ${w.speak.total >= SPEAK_PASS ? 'ok' : 'ng'}">${w.speak.total}</i>` : '<i class="pl-m none">–</i>';
+    return `${m(w.spell, w.spell && w.spell.ok)}${m(w.sentence, w.sentence && w.sentence.ok)}${sp}`;
+  };
+  const st6000 = (id) => {
+    const c = cat(id);
+    if (!c) return '<span class="pl-st none">未學</span>';
+    return `<span class="pl-st ${c}">${esc(STATUS_LABEL[c])}</span>`;
+  };
+
+  const blocks = days.map((d) => {
+    const ids = d.wordIds.filter(keep);
+    if (!ids.length) return '';
+    return `<div class="pl-day"><button class="pl-dayh" data-day="${d.day}">${esc(d.label)}　›</button>
+      ${ids.map((id) => {
+        const e = getById(id);
+        return `<button class="pl-row" data-id="${esc(id)}">
+          <span class="pl-w"><b>${esc(e.word)}</b><small>${esc(e.zh)}</small></span>
+          <span class="pl-lv">L${e.level}</span>
+          ${st6000(id)}
+          <span class="pl-pic">${mini(id)}</span>
+        </button>`;
+      }).join('')}</div>`;
+  }).join('') || '<p class="hint-area">沒有符合的單字</p>';
+
+  const chip = (k, t) => `<button class="pc-tab ${_listFilter === k ? 'on' : ''}" data-f="${k}">${t}</button>`;
+  $main().innerHTML = `
+    <div class="card">
+      <div class="daily-top"><button class="btn" id="pl-back">‹ 圖卡</button><b>📋 圖解記憶卡單字清單</b></div>
+      <div class="pl-sum">
+        <div><b>${all.length}</b><span>圖卡單字</span></div>
+        <div><b>${nTouched}</b><span>測過</span></div>
+        <div><b>${nPass}</b><span>圖卡三項過關</span></div>
+        <div><b>${nMastered}</b><span>6000 已熟記</span></div>
+      </div>
+      <div class="pc-tabs">${chip('all', '全部')}${chip('todo', '還沒過關')}${chip('untested', '還沒測過')}${chip('done', '已過關')}</div>
+      <p class="hint-area">「6000 狀態」是這個字在學測 6000 單字裡的學習進度（每日學習、測驗中心累積的）；「圖卡」三格依序是拼字／句子／口說（${SPEAK_PASS} 分過關）。點單字看單字卡，點天數回到那一天的圖卡。</p>
+      <div class="pl-head"><span>單字</span><span>Lv</span><span>6000 狀態</span><span>圖卡 拼/句/說</span></div>
+    </div>
+    <div class="card pl-list">${blocks}</div>`;
+  document.getElementById('pl-back').onclick = () => { renderPicCards(); window.scrollTo(0, 0); };
+  $main().querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { _listFilter = b.dataset.f; renderPicList(); }; });
+  $main().querySelectorAll('.pl-row').forEach((b) => { b.onclick = () => openWordDetail(b.dataset.id); });
+  $main().querySelectorAll('.pl-dayh').forEach((b) => {
+    b.onclick = () => { _day = Number(b.dataset.day); renderPicCards(); window.scrollTo(0, 0); };
   });
 }
 

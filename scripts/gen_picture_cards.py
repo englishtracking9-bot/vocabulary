@@ -1099,6 +1099,505 @@ add(id="commute", day=17, phon="/kəˈmjut/", pos="v.", zh="通勤", tag="字根
 ''')
 
 
+# ===== 第 18–27 天（2026-12 追加：30 個 Level 5–6 字）=====
+PALETTE.update({18: ("#6d4c41", "#efebe9"), 19: ("#00838f", "#e0f7fa"), 20: ("#5e35b1", "#ede7f6"),
+                21: ("#827717", "#f9fbe7"), 22: ("#e53935", "#ffebee"), 23: ("#fb8c00", "#fff3e0"),
+                24: ("#039be5", "#e1f5fe"), 25: ("#7cb342", "#f1f8e9"), 26: ("#d81b60", "#fce4ec"),
+                27: ("#3949ab", "#e8eaf6")})
+
+def flower(x, y, s=1.0, petal="#f06292", wilt=False):
+    if wilt:
+        return (f'<path d="M{x} {y} Q{x+10*s} {y-80*s} {x+60*s} {y-110*s}" stroke="#8d6e63" stroke-width="{8*s}" fill="none"/>'
+                f'<circle cx="{x+70*s}" cy="{y-95*s}" r="{22*s}" fill="#bcaaa4"/>')
+    petals = ''.join(f'<ellipse cx="{x + 30*s*__import__("math").cos(a/5*6.283):.0f}" cy="{y-130*s + 30*s*__import__("math").sin(a/5*6.283):.0f}" rx="{20*s}" ry="{20*s}" fill="{petal}"/>' for a in range(5))
+    return f'<path d="M{x} {y} V{y-110*s}" stroke="#43a047" stroke-width="{8*s}"/>{petals}<circle cx="{x}" cy="{y-130*s}" r="{16*s}" fill="#ffd54f"/>'
+
+# --- Day 18：生與死（spire=呼吸、viv=活、mort=死）---
+add(id="expire", day=18, phon="/ɪkˈspaɪr/", pos="v.", zh="到期、屆滿", tag="字根拆解",
+    lines=["ex- = 出　spire = 呼吸（respire 呼吸）",
+           "「呼出」最後一口氣 → 本來是斷氣，",
+           "東西的期限「斷氣」了 → 到期、屆滿！"],
+    tip="口訣：呼出 (ex+spire) 最後一口氣 → 到期",
+    art=lambda c: f'''
+<rect x="300" y="110" width="320" height="440" rx="20" fill="#1a237e"/>
+<text x="460" y="200" font-size="40" font-weight="900" fill="#ffd54f" text-anchor="middle">PASSPORT</text>
+<circle cx="460" cy="330" r="70" fill="none" stroke="#ffd54f" stroke-width="8"/>
+<g transform="rotate(-15 600 360)"><rect x="470" y="320" width="300" height="90" rx="10" fill="none" stroke="#e53935" stroke-width="10"/>
+<text x="620" y="382" font-size="48" font-weight="900" fill="#e53935" text-anchor="middle">EXPIRED</text></g>
+<text x="760" y="200" font-size="40" font-weight="900" fill="#90a4ae">呼～</text>
+{label(700, 520, "ex + spire", "出＋呼吸", c)}
+''')
+
+add(id="mortal", day=18, phon="/ˈmɔr.tl/", pos="adj./n.", zh="終將一死的；凡人", tag="字根拆解",
+    lines=["mort = 死（mortgage 房貸也有 mort）",
+           "-al = …的 → 「會死的」，",
+           "→ 終將一死的；凡人！"],
+    tip="口訣：mort＝死 → 人都是 mortal",
+    art=lambda c: f'''
+<!-- hourglass -->
+<g transform="translate(540,320)">
+<rect x="-130" y="-230" width="260" height="30" rx="10" fill="#8d6e63"/><rect x="-130" y="200" width="260" height="30" rx="10" fill="#8d6e63"/>
+<path d="M-110 -200 L110 -200 L10 0 L110 200 L-110 200 L-10 0 Z" fill="#e3f2fd" stroke="#90a4ae" stroke-width="6"/>
+<path d="M-60 -150 L60 -150 L10 -20 L-10 -20 Z" fill="#ffd54f"/>
+<path d="M-100 200 L100 200 L0 110 Z" fill="#ffd54f"/>
+<path d="M0 -10 V110" stroke="#ffd54f" stroke-width="5" stroke-dasharray="6 6"/></g>
+{flower(180, 560, 1.2, wilt=True)}
+{flower(880, 560, 1.2)}
+{label(110, 110, "mort = 死", "", c)}
+''')
+
+add(id="revive", day=18, phon="/rɪˈvaɪv/", pos="v.", zh="使甦醒、復活、復興", tag="字根拆解",
+    lines=["re- = 再　viv = 活（vivid 生動、survive 存活）",
+           "讓它「再活」過來，",
+           "→ 使甦醒、復活、復興！"],
+    tip="口訣：再 (re) 活 (viv) 過來 → revive",
+    art=lambda c: f'''
+{flower(220, 560, 1.4, wilt=True)}
+{arrow(380, 380, 640, 380, c, 12)}
+<g transform="translate(470,250)"><rect x="-60" y="-30" width="100" height="70" rx="12" fill="#90a4ae"/><path d="M40 0 l60 -20" stroke="#90a4ae" stroke-width="14" stroke-linecap="round"/>
+<g fill="#4fc3f7"><circle cx="110" cy="10" r="8"/><circle cx="125" cy="35" r="7"/><circle cx="105" cy="50" r="6"/></g></g>
+{flower(820, 560, 1.6, "#ec407a")}
+<text x="740" y="160" font-size="48" font-weight="900" fill="{c}">活了！</text>
+{label(110, 110, "re + viv", "再＋活", c)}
+''')
+
+# --- Day 19：vis／spect = 看 ---
+add(id="supervise", day=19, phon="/ˈsu.pɚ.vaɪz/", pos="v.", zh="監督、管理", tag="字根拆解",
+    lines=["super- = 在上面　vise = 看（vision 視力）",
+           "坐在「上面」往下「看」著大家，",
+           "→ 監督、管理！"],
+    tip="口訣：從上面 (super) 看 (vise) → 監督",
+    art=lambda c: f'''
+<!-- high chair teacher -->
+<rect x="470" y="200" width="20" height="260" fill="#8d6e63"/><rect x="590" y="200" width="20" height="260" fill="#8d6e63"/><rect x="450" y="180" width="180" height="30" rx="8" fill="#6d4c41"/>
+{kid(540, 90, 0.9, c, "smile")}
+<path d="M500 80 h80" stroke="#212121" stroke-width="6"/>
+{''.join(kid(x, 470, 0.6, col, "flat") for x, col in [(170,"#ef5350"),(330,"#66bb6a"),(750,"#ffa726"),(910,"#ab47bc")])}
+{''.join(f'<rect x="{x-60}" y="530" width="120" height="16" rx="4" fill="#bcaaa4"/>' for x in (170,330,750,910))}
+<path d="M560 130 L300 420 M560 130 L800 420" stroke="{c}" stroke-width="4" stroke-dasharray="10 10"/>
+{label(110, 110, "super + vise", "上面＋看", c)}
+''')
+
+add(id="envision", day=19, phon="/ɪnˈvɪʒ.ən/", pos="v.", zh="展望、設想", tag="字根拆解",
+    lines=["en- = 使、進入　vision = 看見、視野",
+           "還沒發生，先在腦海裡「看見」它，",
+           "→ 展望、設想！"],
+    tip="口訣：在腦中看見 (vision) → envision",
+    art=lambda c: f'''
+{kid(260, 400, 1.2, "#42a5f5", "smile")}
+<circle cx="380" cy="270" r="14" fill="#fff" stroke="{c}" stroke-width="4"/><circle cx="420" cy="220" r="22" fill="#fff" stroke="{c}" stroke-width="4"/>
+<ellipse cx="700" cy="200" rx="280" ry="170" fill="#fff" stroke="{c}" stroke-width="6"/>
+<!-- future city -->
+<rect x="520" y="200" width="60" height="120" fill="#80cbc4"/><rect x="600" y="140" width="70" height="180" fill="#4db6ac"/><rect x="690" y="170" width="60" height="150" fill="#80cbc4"/><rect x="770" y="120" width="50" height="200" fill="#26a69a"/>
+<circle cx="860" cy="130" r="30" fill="#fff176"/>
+<path d="M520 320 h320" stroke="#66bb6a" stroke-width="10"/>
+<g fill="#a5d6a7"><circle cx="560" cy="300" r="14"/><circle cx="740" cy="300" r="14"/></g>
+{label(110, 110, "en + vision", "進入＋看見", c)}
+''')
+
+add(id="prospect", day=19, phon="/ˈprɑ.spɛkt/", pos="n.", zh="前景、可能性", tag="字根拆解",
+    lines=["pro- = 向前　spect = 看（第 10 天的老朋友）",
+           "「往前看」看到的未來，",
+           "→ 前景、可能性！"],
+    tip="口訣：往前 (pro) 看 (spect) → 前景",
+    art=lambda c: f'''
+<rect x="60" y="0" width="960" height="620" rx="30" fill="#fff8e1"/>
+<circle cx="800" cy="360" r="110" fill="#ffb74d"/>
+<rect x="60" y="360" width="960" height="260" fill="#aed581"/>
+<path d="M60 360 Q300 300 540 360 T1020 360" fill="#9ccc65"/>
+{kid(250, 330, 1.0, c, "smile")}
+<!-- telescope -->
+<path d="M300 300 L470 240" stroke="#5d4037" stroke-width="30" stroke-linecap="round"/><path d="M460 244 L520 222" stroke="#3e2723" stroke-width="40" stroke-linecap="round"/>
+{arrow(560, 220, 690, 220, c, 8)}
+{label(110, 110, "pro + spect", "向前＋看", c)}
+''')
+
+# --- Day 20：dict = 說、audi = 聽 ---
+add(id="dictate", day=20, phon="/ˈdɪk.tet/", pos="v.", zh="口述、聽寫、支配", tag="字根拆解",
+    lines=["dict = 說（dictionary 字典）　-ate = 做",
+           "老師「說」出來，你照著寫，",
+           "→ 口述、聽寫！"],
+    tip="口訣：老師說 (dict)、我來寫 → 聽寫",
+    art=lambda c: f'''
+{kid(250, 260, 1.2, c, "o")}
+{bubble(520, 120, 380, 76, "Number one: ...", c, 34)}
+{kid(760, 380, 0.9, "#ffa726", "flat")}
+<rect x="640" y="470" width="240" height="120" rx="10" fill="#fff" stroke="#bdbdbd" stroke-width="5"/>
+<path d="M660 510 h160 M660 550 h120" stroke="#90a4ae" stroke-width="6"/>
+<path d="M840 470 l40 -70" stroke="#5d4037" stroke-width="12" stroke-linecap="round"/>
+{label(110, 560, "dict = 說", "", c)}
+''')
+
+add(id="verdict", day=20, phon="/ˈvɝ.dɪkt/", pos="n.", zh="判決、裁定", tag="字根拆解",
+    lines=["ver = 真實（very 真的）　dict = 說",
+           "法官最後「說出真相」，",
+           "→ 判決、裁定！"],
+    tip="口訣：說出 (dict) 真相 (ver) → 判決",
+    art=lambda c: f'''
+<!-- judge bench -->
+<rect x="300" y="330" width="480" height="230" rx="10" fill="#8d6e63"/>
+<rect x="280" y="310" width="520" height="40" rx="10" fill="#6d4c41"/>
+{kid(540, 200, 1.1, "#212121", "flat")}
+<path d="M480 150 Q540 100 600 150" stroke="#eeeeee" stroke-width="20" fill="none"/>
+<!-- gavel -->
+<g transform="rotate(-30 760 240)"><rect x="700" y="210" width="120" height="50" rx="10" fill="#a1887f"/><rect x="752" y="255" width="16" height="110" fill="#6d4c41"/></g>
+<text x="820" y="200" font-size="40" font-weight="900" fill="{c}">叩！</text>
+{bubble(540, 470, 300, 70, "判決是…", "#ffffff", 34)}
+<rect x="390" y="435" width="300" height="70" rx="35" fill="{c}"/><text x="540" y="482" font-size="34" font-weight="900" fill="#fff" text-anchor="middle">判決是…</text>
+{label(110, 110, "ver + dict", "真實＋說", c)}
+''')
+
+add(id="auditorium", day=20, phon="/ˌɔ.dəˈtɔr.i.əm/", pos="n.", zh="禮堂、觀眾席", tag="字根拆解",
+    lines=["audi = 聽（audio 聲音、audience 聽眾）",
+           "-torium = 場所 → 大家一起「聽」的地方，",
+           "→ 禮堂、觀眾席！"],
+    tip="口訣：聽 (audi) 的場所 (torium) → 禮堂",
+    art=lambda c: f'''
+<rect x="200" y="40" width="680" height="200" rx="20" fill="#4527a0"/>
+<path d="M200 40 Q260 140 220 240 M880 40 Q820 140 860 240" stroke="#b71c1c" stroke-width="40" fill="none"/>
+{kid(540, 140, 0.7, "#ffd54f", "o")}
+<text x="620" y="110" font-size="40" fill="#fff">♪</text>
+{''.join(f'<path d="M{100+i*6} {300+i*80} Q540 {260+i*80} {980-i*6} {300+i*80}" stroke="#bcaaa4" stroke-width="14" fill="none"/>' for i in range(4))}
+{''.join(f'<circle cx="{x}" cy="{y}" r="22" fill="{col}"/>' for x, y, col in [(200,290,"#ef5350"),(330,280,"#42a5f5"),(460,275,"#66bb6a"),(620,275,"#ffa726"),(750,280,"#ab47bc"),(880,290,"#26c6da"),(260,370,"#8d6e63"),(420,355,"#ec407a"),(660,355,"#5c6bc0"),(820,370,"#9ccc65"),(350,445,"#ff7043"),(540,435,"#26a69a"),(730,445,"#7e57c2")])}
+<text x="110" y="590" font-size="40" font-weight="900" fill="{c}">audi + torium</text>
+''')
+
+# --- Day 21：manu = 手、bene = 好 ---
+add(id="manuscript", day=21, phon="/ˈmæn.jə.skrɪpt/", pos="n.", zh="手稿、原稿", tag="字根拆解",
+    lines=["manu = 手（manual 手動的）　script = 寫",
+           "作家用「手」「寫」出來的稿子，",
+           "→ 手稿、原稿！"],
+    tip="口訣：手 (manu) 寫 (script) 的稿 → 手稿",
+    art=lambda c: f'''
+<rect x="300" y="90" width="420" height="480" rx="12" fill="#fffde7" stroke="#d7ccc8" stroke-width="6"/>
+{''.join(f'<path d="M340 {y} q40 -12 80 0 t80 0 t80 0 t80 0" stroke="#5d4037" stroke-width="5" fill="none"/>' for y in range(160, 470, 50))}
+<!-- hand with pen -->
+<path d="M760 420 L640 470" stroke="#ffcc80" stroke-width="56" stroke-linecap="round"/>
+<path d="M650 470 L590 520" stroke="#37474f" stroke-width="14" stroke-linecap="round"/>
+{label(725, 110, "manu + script", "手＋寫", c)}
+''')
+
+add(id="manipulate", day=21, phon="/məˈnɪp.jə.let/", pos="v.", zh="操縱、操控", tag="字根拆解",
+    lines=["manu = 手（變成 mani）　pul = 拉",
+           "用「手」在上面「拉」線，讓別人照你的意思動，",
+           "→ 操縱、操控！"],
+    tip="口訣：用手 (mani) 拉 (pul) 線 → 操縱",
+    art=lambda c: f'''
+<!-- hand controller -->
+<path d="M380 80 h320" stroke="#8d6e63" stroke-width="20" stroke-linecap="round"/><path d="M540 40 v80" stroke="#8d6e63" stroke-width="20" stroke-linecap="round"/>
+<path d="M480 20 L600 20" stroke="#ffcc80" stroke-width="50" stroke-linecap="round"/>
+<!-- strings -->
+<path d="M400 80 L440 330 M680 80 L640 330 M540 120 L540 200 M460 80 L470 480 M620 80 L610 480" stroke="#9e9e9e" stroke-width="3"/>
+<!-- puppet -->
+{kid(540, 260, 1.0, "#ef5350", "o")}
+<path d="M490 330 L440 330 M590 330 L640 330" stroke="#ef5350" stroke-width="22" stroke-linecap="round"/>
+<path d="M510 420 L470 480 M570 420 L610 480" stroke="#ef5350" stroke-width="22" stroke-linecap="round"/>
+{label(110, 560, "mani + pul", "手＋拉", c)}
+''')
+
+add(id="beneficial", day=21, phon="/ˌbɛn.əˈfɪʃ.əl/", pos="adj.", zh="有益的、有利的", tag="字根拆解",
+    lines=["bene = 好（benefit 好處）　fic = 做",
+           "-ial = …的 → 「做好事」的，",
+           "→ 有益的、有利的！"],
+    tip="口訣：做 (fic) 好事 (bene) → 有益的",
+    art=lambda c: f'''
+{kid(540, 280, 1.3, "#66bb6a", "smile")}
+<path d="M440 360 L380 300 M640 360 L700 300" stroke="#66bb6a" stroke-width="28" stroke-linecap="round"/>
+<path d="M540 140 c-30 -48 -96 -12 -60 36 l60 54 l60 -54 c36 -48 -30 -84 -60 -36z" fill="#e91e63"/>
+<!-- veggies -->
+<g transform="translate(200,500)"><path d="M0 0 L-30 -100 L30 -100 Z" fill="#ff7043"/><path d="M-10 -100 l-15 -40 M10 -100 l15 -40 M0 -100 v-45" stroke="#43a047" stroke-width="8"/></g>
+<g transform="translate(870,480)"><circle r="55" fill="#43a047"/><circle cx="-30" cy="-20" r="35" fill="#66bb6a"/><circle cx="25" cy="-30" r="35" fill="#66bb6a"/><rect x="-10" y="40" width="20" height="60" fill="#a5d6a7"/></g>
+{label(110, 110, "bene + fic", "好＋做", c)}
+''')
+
+# --- Day 22：tract = 拉、tain = 拿住 ---
+add(id="distract", day=22, phon="/dɪˈstrækt/", pos="v.", zh="使分心、轉移注意", tag="字根拆解",
+    lines=["dis- = 分開　tract = 拉（tractor 拖拉機）",
+           "把你的注意力「拉開」，",
+           "→ 使分心！"],
+    tip="口訣：注意力被拉 (tract) 開 (dis) → 分心",
+    art=lambda c: f'''
+<rect x="200" y="420" width="420" height="24" rx="8" fill="#8d6e63"/>
+<rect x="260" y="360" width="180" height="60" rx="6" fill="#42a5f5"/><text x="350" y="400" font-size="28" text-anchor="middle" fill="#fff">作業</text>
+{kid(380, 260, 1.1, "#ffa726", "o")}
+<!-- phone pulling -->
+<rect x="760" y="150" width="140" height="240" rx="20" fill="#212121"/><rect x="775" y="175" width="110" height="180" rx="8" fill="#81d4fa"/>
+<text x="830" y="280" font-size="60" text-anchor="middle">🎮</text>
+<path d="M440 240 Q600 140 760 220" stroke="{c}" stroke-width="10" fill="none" stroke-dasharray="16 12"/>
+{arrow(700, 200, 760, 225, c, 10)}
+{label(110, 110, "dis + tract", "分開＋拉", c)}
+''')
+
+add(id="extract", day=22, phon="/ɪkˈstrækt/", pos="v./n.", zh="提取、拔出；萃取物", tag="字根拆解",
+    lines=["ex- = 出　tract = 拉",
+           "把東西從裡面「拉出來」，",
+           "→ 提取、拔出（牙醫拔牙也用它）！"],
+    tip="口訣：拉 (tract) 出來 (ex) → 提取、拔出",
+    art=lambda c: f'''
+<!-- big tooth -->
+<path d="M420 160 Q420 80 500 90 Q540 110 580 90 Q660 80 660 160 Q660 260 620 320 L600 440 Q590 470 570 440 L540 330 L510 440 Q490 470 480 440 L460 320 Q420 260 420 160Z" fill="#fff" stroke="#bdbdbd" stroke-width="6"/>
+<circle cx="500" cy="180" r="10" fill="#333"/><circle cx="580" cy="180" r="10" fill="#333"/><path d="M510 220 q30 20 60 0" stroke="#333" stroke-width="6" fill="none"/>
+<!-- pliers -->
+<path d="M560 60 L760 -20 M600 60 L800 10" stroke="#78909c" stroke-width="22" stroke-linecap="round" transform="translate(0,40)"/>
+{arrow(540, 600, 540, 520, "#bdbdbd", 6)}
+{arrow(820, 300, 820, 120, c, 12)}
+<rect x="300" y="500" width="480" height="80" rx="30" fill="#f8bbd0"/>
+{label(110, 110, "ex + tract", "出＋拉", c)}
+''')
+
+add(id="detain", day=22, phon="/dɪˈten/", pos="v.", zh="拘留、扣留、耽擱", tag="字根拆解",
+    lines=["de- = 往下、留下　tain = 拿住（contain 包含）",
+           "把人「拿住」不讓走，",
+           "→ 拘留、扣留、耽擱！"],
+    tip="口訣：拿住 (tain) 留下 (de) → 拘留、耽擱",
+    art=lambda c: f'''
+<rect x="60" y="60" width="300" height="200" rx="10" fill="#2e7d32"/><text x="210" y="175" font-size="40" fill="#fff" text-anchor="middle">放學了！</text>
+{kid(560, 300, 1.1, "#42a5f5", "sad")}
+{arrow(640, 350, 900, 350, "#bdbdbd", 10)}
+<text x="760" y="320" font-size="30" fill="#9e9e9e">想回家…</text>
+{kid(330, 360, 1.2, c, "flat")}
+<path d="M400 420 Q460 400 500 370" stroke="{c}" stroke-width="24" fill="none" stroke-linecap="round"/>
+{bubble(300, 560, 360, 66, "你先留下來！", c, 32)}
+{label(700, 120, "de + tain", "留下＋拿住", c)}
+''')
+
+# --- Day 23：目標與堅持 ---
+add(id="aspire", day=23, phon="/əˈspaɪr/", pos="v.", zh="渴望、立志", tag="字根拆解",
+    lines=["a- = 朝向　spire = 呼吸（第 18 天 expire 的親戚）",
+           "朝著夢想用力「呼吸」、喘著氣往上爬，",
+           "→ 渴望、立志！"],
+    tip="口訣：朝 (a) 夢想用力呼吸 (spire)",
+    art=lambda c: f'''
+<rect x="60" y="0" width="960" height="620" rx="30" fill="#1a237e"/>
+<g fill="#fff">{''.join(f'<circle cx="{x}" cy="{y}" r="4"/>' for x, y in [(150,80),(260,200),(420,60),(880,90),(950,250),(700,160)])}</g>
+<path d="M760 120 l20 45 l50 5 l-38 32 l12 48 l-44 -26 l-44 26 l12 -48 l-38 -32 l50 -5z" fill="#ffeb3b"/>
+<!-- stairs -->
+{''.join(f'<rect x="{200+i*110}" y="{520-i*70}" width="110" height="{100+i*70}" fill="#5c6bc0"/>' for i in range(5))}
+{kid(450, 300, 0.8, "#ffa726", "o")}
+<text x="510" y="250" font-size="34" fill="#fff">呼…呼…</text>
+<text x="110" y="590" font-size="40" font-weight="900" fill="#fff">a + spire</text>
+''')
+
+add(id="sustain", day=23, phon="/səˈsten/", pos="v.", zh="維持、支撐", tag="字根拆解",
+    lines=["sus- = 在下面　tain = 拿住、撐住",
+           "從「下面」把東西「撐住」，",
+           "→ 維持、支撐！"],
+    tip="口訣：在下面 (sus) 撐住 (tain) → 維持",
+    art=lambda c: f'''
+<path d="M180 200 L540 60 L900 200 Z" fill="#ef5350"/>
+<rect x="160" y="200" width="760" height="40" fill="#bdbdbd"/>
+{''.join(f'<rect x="{x}" y="240" width="60" height="280" fill="#eeeeee" stroke="#bdbdbd" stroke-width="4"/>' for x in (230, 420, 610, 800))}
+<rect x="160" y="520" width="760" height="40" fill="#bdbdbd"/>
+{kid(540, 420, 0.7, c, "smile")}
+<path d="M500 380 L470 300 M580 380 L610 300" stroke="{c}" stroke-width="16" stroke-linecap="round"/>
+{label(110, 600, "sus + tain", "", c)}
+''')
+
+add(id="avert", day=23, phon="/əˈvɝt/", pos="v.", zh="避免、防止、轉移", tag="字根拆解",
+    lines=["a- = 離開　vert = 轉（第 13 天 divert 的親戚）",
+           "及時「轉開」，不撞上去，",
+           "→ 避免、防止！"],
+    tip="口訣：轉 (vert) 開 (a) → 避免災難",
+    art=lambda c: f'''
+<rect x="60" y="300" width="960" height="200" fill="#9e9e9e"/>
+<path d="M60 400 h960" stroke="#fff" stroke-width="8" stroke-dasharray="40 30"/>
+<!-- rock -->
+<path d="M720 470 L760 360 L840 340 L900 380 L920 470 Z" fill="#6d4c41"/>
+<!-- car swerving -->
+<g transform="rotate(-25 480 430)"><rect x="380" y="390" width="200" height="80" rx="24" fill="{c}"/><rect x="420" y="360" width="110" height="40" rx="12" fill="#ffcc80"/>
+<circle cx="420" cy="475" r="20" fill="#212121"/><circle cx="545" cy="475" r="20" fill="#212121"/></g>
+<path d="M200 460 Q480 470 600 300" stroke="{c}" stroke-width="8" fill="none" stroke-dasharray="14 10"/>
+{bubble(540, 140, 260, 70, "好險！", c, 40)}
+{label(110, 110, "a + vert", "離開＋轉", c)}
+''')
+
+# --- Day 24：meter = 測量 ---
+add(id="thermometer", day=24, phon="/θɚˈmɑ.mə.tɚ/", pos="n.", zh="溫度計、體溫計", tag="字根拆解",
+    lines=["thermo = 熱（thermos 保溫瓶）　meter = 測量",
+           "量「熱」的工具，",
+           "→ 溫度計、體溫計！"],
+    tip="口訣：量 (meter) 熱 (thermo) → 溫度計",
+    art=lambda c: f'''
+<rect x="490" y="60" width="100" height="420" rx="50" fill="#fff" stroke="#90a4ae" stroke-width="8"/>
+<circle cx="540" cy="500" r="80" fill="#e53935"/>
+<rect x="515" y="200" width="50" height="300" fill="#e53935"/>
+{''.join(f'<path d="M590 {y} h30" stroke="#90a4ae" stroke-width="5"/>' for y in range(100, 460, 40))}
+<text x="660" y="220" font-size="44" font-weight="900" fill="#e53935">38°C</text>
+<text x="210" y="300" font-size="60" font-weight="900" fill="#ffa000">熱</text>
+{label(110, 110, "thermo + meter", "熱＋測量", c)}
+''')
+
+add(id="diameter", day=24, phon="/daɪˈæm.ə.tɚ/", pos="n.", zh="直徑", tag="字根拆解",
+    lines=["dia- = 穿過（dialogue 對話）　meter = 測量",
+           "「穿過」圓心「量」過去的長度，",
+           "→ 直徑！"],
+    tip="口訣：穿過 (dia) 圓心量 (meter) → 直徑",
+    art=lambda c: f'''
+<circle cx="540" cy="310" r="230" fill="#fff59d" stroke="#f9a825" stroke-width="10"/>
+<circle cx="540" cy="310" r="10" fill="#333"/>
+{arrow(330, 310, 310, 310, c, 8)}{arrow(750, 310, 770, 310, c, 8)}
+<path d="M320 310 H760" stroke="{c}" stroke-width="8"/>
+<text x="540" y="290" font-size="40" font-weight="900" fill="{c}" text-anchor="middle">10 cm</text>
+{label(110, 110, "dia + meter", "穿過＋量", c)}
+''')
+
+add(id="symmetry", day=24, phon="/ˈsɪm.ɪ.tri/", pos="n.", zh="對稱、勻稱", tag="字根拆解",
+    lines=["sym- = 相同（sympathy 同感）　metry = 測量",
+           "兩邊「量」起來都「一樣」，",
+           "→ 對稱、勻稱！"],
+    tip="口訣：兩邊量 (metry) 起來相同 (sym)",
+    art=lambda c: f'''
+<path d="M540 80 V560" stroke="{c}" stroke-width="5" stroke-dasharray="14 10"/>
+<!-- butterfly -->
+<g><ellipse cx="420" cy="230" rx="120" ry="100" fill="#ba68c8"/><ellipse cx="440" cy="420" rx="90" ry="80" fill="#ce93d8"/><circle cx="410" cy="230" r="34" fill="#fff59d"/>
+<ellipse cx="660" cy="230" rx="120" ry="100" fill="#ba68c8"/><ellipse cx="640" cy="420" rx="90" ry="80" fill="#ce93d8"/><circle cx="670" cy="230" r="34" fill="#fff59d"/></g>
+<rect x="525" y="150" width="30" height="340" rx="15" fill="#4e342e"/>
+<path d="M530 150 Q500 90 470 80 M550 150 Q580 90 610 80" stroke="#4e342e" stroke-width="6" fill="none"/>
+{label(110, 600, "sym + metry", "", c)}
+''')
+
+# --- Day 25：內外與透明 ---
+add(id="exterior", day=25, phon="/ɪkˈstɪr.i.ɚ/", pos="n./adj.", zh="外部、外觀；外部的", tag="字根拆解",
+    lines=["ex- = 外面（exit 出口）",
+           "-terior = 「…的那一邊」→ 外面那一邊，",
+           "→ 外部、外觀！"],
+    tip="口訣：ex 在外面 → exterior 外部",
+    art=lambda c: f'''
+<g transform="translate(540,340)"><path d="M-260 -60 L0 -250 L260 -60Z" fill="#1e88e5"/><rect x="-220" y="-60" width="440" height="280" fill="#90caf9"/>
+<rect x="-160" y="0" width="100" height="90" fill="#fff" stroke="#1565c0" stroke-width="6"/><rect x="60" y="0" width="100" height="90" fill="#fff" stroke="#1565c0" stroke-width="6"/>
+<rect x="-40" y="100" width="80" height="120" fill="#5d4037"/></g>
+{kid(140, 470, 0.7, c, "smile")}
+<path d="M180 460 L280 420" stroke="{c}" stroke-width="12"/><rect x="270" y="400" width="40" height="40" fill="{c}"/>
+<text x="680" y="110" font-size="40" font-weight="900" fill="{c}">外面漆成藍色</text>
+''')
+
+add(id="interior", day=25, phon="/ɪnˈtɪr.i.ɚ/", pos="n./adj.", zh="內部、室內；內部的", tag="字根拆解",
+    lines=["in- = 裡面（inside）",
+           "-terior = 「…的那一邊」→ 裡面那一邊，",
+           "→ 內部、室內！（和 exterior 一對）"],
+    tip="口訣：in 在裡面 → interior 室內",
+    art=lambda c: f'''
+<rect x="140" y="60" width="800" height="500" rx="20" fill="#fff3e0" stroke="#ffcc80" stroke-width="10"/>
+<rect x="200" y="420" width="300" height="90" rx="30" fill="#7986cb"/><rect x="180" y="380" width="60" height="130" rx="20" fill="#5c6bc0"/><rect x="460" y="380" width="60" height="130" rx="20" fill="#5c6bc0"/>
+<rect x="620" y="140" width="200" height="140" fill="#81d4fa" stroke="#8d6e63" stroke-width="8"/>
+<rect x="640" y="380" width="160" height="20" fill="#8d6e63"/><rect x="700" y="400" width="20" height="110" fill="#8d6e63"/>
+<circle cx="350" cy="200" r="40" fill="#fff59d"/><path d="M350 240 v120" stroke="#9e9e9e" stroke-width="6"/>
+<text x="560" y="600" font-size="40" font-weight="900" fill="{c}" text-anchor="middle">裡面 in</text>
+''')
+
+add(id="transparent", day=25, phon="/trænsˈpɛr.ənt/", pos="adj.", zh="透明的、清澈的", tag="字根拆解",
+    lines=["trans- = 穿過　parent ← par = 出現、看得見（appear）",
+           "視線可以「穿過」它，一眼就「看得見」，",
+           "→ 透明的、清澈的！"],
+    tip="口訣：穿過 (trans) 就看得見 (par)",
+    art=lambda c: f'''
+<!-- glass tank -->
+<rect x="270" y="140" width="540" height="400" rx="20" fill="#e1f5fe" fill-opacity=".6" stroke="#4fc3f7" stroke-width="8"/>
+<path d="M270 220 h540" stroke="#4fc3f7" stroke-width="4"/>
+<g transform="translate(470,370)"><ellipse rx="70" ry="40" fill="#ff7043"/><path d="M60 0 l50 -35 v70z" fill="#ff7043"/><circle cx="-35" cy="-8" r="8" fill="#333"/></g>
+<g transform="translate(660,300) scale(.7)"><ellipse rx="70" ry="40" fill="#ffd54f"/><path d="M60 0 l50 -35 v70z" fill="#ffd54f"/><circle cx="-35" cy="-8" r="8" fill="#333"/></g>
+{kid(140, 330, 0.7, c, "smile")}
+<path d="M190 320 L470 370" stroke="{c}" stroke-width="4" stroke-dasharray="10 8"/>
+{label(820, 110, "trans", "穿過", c)}
+''')
+
+# --- Day 26：身體與年紀 ---
+add(id="pedal", day=26, phon="/ˈpɛd.l/", pos="n./v.", zh="踏板；踩踏板", tag="字根拆解",
+    lines=["ped = 腳（第 6 天 pedestrian 的親戚）",
+           "用「腳」踩的東西，",
+           "→ 踏板；踩踏板！"],
+    tip="口訣：用腳 (ped) 踩的 → pedal",
+    art=lambda c: f'''
+<!-- bicycle -->
+<circle cx="300" cy="420" r="110" fill="none" stroke="#424242" stroke-width="14"/>
+<circle cx="760" cy="420" r="110" fill="none" stroke="#424242" stroke-width="14"/>
+<path d="M300 420 L480 420 L640 260 L400 260 Z M640 260 L760 420 M480 420 L420 230" stroke="{c}" stroke-width="14" fill="none" stroke-linejoin="round"/>
+<path d="M380 220 h80 M620 230 l40 -40 h50" stroke="#424242" stroke-width="12" stroke-linecap="round"/>
+<circle cx="480" cy="420" r="24" fill="#9e9e9e"/>
+<rect x="500" y="470" width="80" height="20" rx="6" fill="#ffb300"/><path d="M480 420 L540 480" stroke="#9e9e9e" stroke-width="10"/>
+<g transform="translate(560,520)"><ellipse rx="50" ry="22" fill="#5d4037"/></g>
+{label(110, 110, "ped = 腳", "", c)}
+''')
+
+add(id="chronic", day=26, phon="/ˈkrɑ.nɪk/", pos="adj.", zh="慢性的、長期的", tag="字根拆解",
+    lines=["chron = 時間（chronicle 編年史）",
+           "拖了很長一段「時間」都沒好，",
+           "→ 慢性的、長期的！"],
+    tip="口訣：拖很久時間 (chron) → 慢性的",
+    art=lambda c: f'''
+<!-- calendar pages -->
+{''.join(f'<g transform="translate({560+i*40},{120+i*20}) rotate({i*4})"><rect x="-130" y="0" width="260" height="300" rx="14" fill="#fff" stroke="#bdbdbd" stroke-width="5"/><rect x="-130" y="0" width="260" height="60" rx="14" fill="{c}"/><text x="0" y="40" font-size="30" text-anchor="middle" fill="#fff">{m}月</text></g>' for i, m in enumerate([1,2,3,4]))}
+{kid(240, 330, 1.1, "#90a4ae", "sad")}
+<rect x="220" y="410" width="50" height="22" rx="8" fill="#ffcc80" transform="rotate(-20 245 420)"/>
+<text x="140" y="190" font-size="40" font-weight="900" fill="#78909c">還在痛…</text>
+<text x="110" y="590" font-size="40" font-weight="900" fill="{c}">chron = 時間</text>
+''')
+
+add(id="juvenile", day=26, phon="/ˈdʒu.və.nl/", pos="adj./n.", zh="少年的、青少年的；少年", tag="字根拆解",
+    lines=["juven = 年輕（junior 年紀較小的、rejuvenate 回春）",
+           "跟「年輕人」有關的，",
+           "→ 少年的、青少年的！"],
+    tip="口訣：juven＝年輕 → 青少年的",
+    art=lambda c: f'''
+<!-- bookshelf YA -->
+<rect x="140" y="420" width="800" height="24" fill="#8d6e63"/>
+{''.join(f'<rect x="{x}" y="{y}" width="60" height="{420-y}" rx="6" fill="{col}"/>' for x, y, col in [(180,250,"#ef5350"),(250,270,"#42a5f5"),(320,240,"#66bb6a"),(390,280,"#ffa726"),(460,260,"#ab47bc")])}
+{kid(720, 300, 0.9, "#26c6da", "smile")}{kid(860, 320, 0.8, "#ff7043", "smile")}
+<rect x="640" y="140" width="300" height="70" rx="35" fill="{c}"/><text x="790" y="186" font-size="32" text-anchor="middle" fill="#fff" font-weight="900">青少年專區</text>
+{label(110, 110, "juven", "年輕", c)}
+''')
+
+# --- Day 27：形狀與轉向 ---
+add(id="conform", day=27, phon="/kənˈfɔrm/", pos="v.", zh="遵守、順應", tag="字根拆解",
+    lines=["con- = 一起、相同　form = 形狀（uniform 制服）",
+           "和大家變成「同一個形狀」，",
+           "→ 遵守（規定）、順應！"],
+    tip="口訣：和大家同 (con) 形狀 (form) → 遵守",
+    art=lambda c: f'''
+{''.join(kid(x, 300, 0.9, c, "smile") for x in (200, 380, 560, 740))}
+{kid(900, 330, 0.9, "#ef5350", "o")}
+<path d="M870 280 l60 -10" stroke="#333" stroke-width="5"/>
+{''.join(f'<path d="M{x-30} 360 l30 30 l30 -30" stroke="#fff" stroke-width="8" fill="none"/>' for x in (200, 380, 560, 740))}
+{arrow(900, 470, 900, 420, "#9e9e9e", 6)}
+{bubble(780, 540, 360, 66, "我也換上制服吧", "#e53935", 30)}
+{label(110, 110, "con + form", "相同＋形狀", c)}
+''')
+
+add(id="reverse", day=27, phon="/rɪˈvɝs/", pos="v./n.", zh="倒退、倒車、撤銷；反面", tag="字根拆解",
+    lines=["re- = 往回　vers = 轉（versatile、versus 的親戚）",
+           "「轉」個方向「往回」走，",
+           "→ 倒退、倒車、撤銷！"],
+    tip="口訣：往回 (re) 轉 (vers) → 倒車、撤銷",
+    art=lambda c: f'''
+<!-- garage -->
+<g transform="translate(220,320)"><path d="M-160 -60 L0 -170 L160 -60Z" fill="#90a4ae"/><rect x="-140" y="-60" width="280" height="230" fill="#cfd8dc"/><rect x="-110" y="-10" width="220" height="180" fill="#455a64"/></g>
+<!-- car backing in -->
+<rect x="520" y="400" width="240" height="90" rx="26" fill="{c}"/><rect x="580" y="360" width="140" height="50" rx="14" fill="#ffcc80"/>
+<circle cx="570" cy="495" r="24" fill="#212121"/><circle cx="710" cy="495" r="24" fill="#212121"/>
+<rect x="500" y="420" width="20" height="30" fill="#fff59d"/>
+{arrow(860, 300, 520, 300, c, 12)}
+<text x="660" y="270" font-size="34" font-weight="900" fill="{c}" text-anchor="middle">R</text>
+{label(700, 120, "re + vers", "往回＋轉", c)}
+''')
+
+add(id="subtle", day=27, phon="/ˈsʌt.l/", pos="adj.", zh="微妙的、不易察覺的", tag="趣味記憶",
+    lines=["subtle 的 b 不發音（念 /ˈsʌtl/）",
+           "連拼字都藏了一個看不見的 b，",
+           "→ 微妙的、不易察覺的！"],
+    tip="口訣：看不見的 b → 微妙的 subtle",
+    art=lambda c: f'''
+<!-- spot the difference -->
+<rect x="120" y="120" width="380" height="380" rx="16" fill="#fff" stroke="#bdbdbd" stroke-width="6"/>
+<rect x="580" y="120" width="380" height="380" rx="16" fill="#fff" stroke="#bdbdbd" stroke-width="6"/>
+{kid(310, 300, 1.0, "#42a5f5", "smile")}
+{kid(770, 300, 1.0, "#42a5f5", "smile")}
+<circle cx="790" cy="270" r="4" fill="#333"/>
+<circle cx="790" cy="270" r="26" fill="none" stroke="{c}" stroke-width="5" stroke-dasharray="6 6"/>
+<text x="540" y="580" font-size="40" font-weight="900" fill="{c}" text-anchor="middle">哪裡不一樣？（只差一顆痣）</text>
+<text x="110" y="90" font-size="48" font-weight="900" fill="{c}">su<tspan fill="#cfd8dc">b</tspan>tle</text>
+''')
+
+
 # ===== 範例（第一次做的 3 張） =====
 add(id="ponder", day=0, phon="/ˈpɑn.dɚ/", pos="v.", zh="仔細考慮、沉思", tag="諧音記憶",
     lines=["ponder 念起來像「胖的」",
