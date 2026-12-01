@@ -111,7 +111,7 @@ async function renderPicCards() {
 
   $main().innerHTML = `
     <div class="card">
-      <div class="daily-top"><button class="btn" id="pc-back">‹ 首頁</button><b>🖼️ 圖解記憶卡</b></div>
+      <div class="daily-top"><button class="btn" id="pc-back">‹ 學習</button><b>🖼️ 圖解記憶卡</b></div>
       <p class="hint-area">學測 Level 5–6 難字，用諧音或字根拆解畫成圖卡。一天 3 張；點圖片可全螢幕放大（雙指縮放、點兩下放大），長按圖片可以存到手機。</p>
       <div class="btn-row"><button class="btn" id="pc-list">📋 單字清單（${days.reduce((n, d) => n + d.wordIds.length, 0)} 字・進度一覽）</button></div>
       <div class="pc-tabs">${tabs}</div>
@@ -140,7 +140,7 @@ async function renderPicCards() {
       <p class="hint-area">排進去後，當天的「今天要學」會多一組，照平常「先讀 → 拼字＋造句」練習。</p>
     </div>`;
 
-  document.getElementById('pc-back').onclick = () => go('#home');
+  document.getElementById('pc-back').onclick = () => go('#learn');
   document.getElementById('pc-list').onclick = () => { renderPicList(); window.scrollTo(0, 0); };
   $main().querySelectorAll('.pc-tab').forEach((b) => {
     b.onclick = () => { _day = Number(b.dataset.day); renderPicCards(); window.scrollTo(0, 0); };

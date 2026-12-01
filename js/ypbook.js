@@ -191,9 +191,9 @@ async function renderYp() {
   let book;
   try { book = await loadBook(); }
   catch (e) {
-    $main().innerHTML = `<div class="card"><div class="daily-top"><button class="btn" id="yp-home">‹ 首頁</button><b>📖 YP 單字書</b></div>
+    $main().innerHTML = `<div class="card"><div class="daily-top"><button class="btn" id="yp-home">‹ 學習</button><b>📖 YP 單字書</b></div>
       <p>⚠️ 尚未匯入 YP 單字書資料。請在電腦執行 <code>python scripts/build_books.py</code> 產生 data/books.json。</p></div>`;
-    document.getElementById('yp-home').onclick = () => go('#home');
+    document.getElementById('yp-home').onclick = () => go('#learn');
     return;
   }
   if (YpTest.active) return ypShow(); // 測驗進行中：繼續顯示題目
@@ -217,12 +217,12 @@ function renderLevels(book) {
     </button>`).join('');
   $main().innerHTML = `
     <div class="card">
-      <div class="daily-top"><button class="btn" id="yp-home">‹ 首頁</button><b>📖 YP 單字書</b></div>
+      <div class="daily-top"><button class="btn" id="yp-home">‹ 學習</button><b>📖 YP 單字書</b></div>
       <p class="hint-area">YP 單字書是獨立專區，進度與 6000 字相通（同一個字不用背兩次）。選一個 Level 開始。</p>
       <div class="btn-row"><button class="btn" id="yp-progress">📊 看 YP 學習進度</button></div>
     </div>
     <div class="home-sec"><div class="block-grid yp-grid">${tiles || '<p class="hint-area">還沒有資料</p>'}</div></div>`;
-  document.getElementById('yp-home').onclick = () => go('#home');
+  document.getElementById('yp-home').onclick = () => go('#learn');
   document.getElementById('yp-progress').onclick = () => { Yp.progress = true; renderYp(); };
   $main().querySelectorAll('.yp-tile[data-level]').forEach((b) => {
     b.onclick = () => { Yp.level = +b.dataset.level; Yp.unit = null; renderYp(); };

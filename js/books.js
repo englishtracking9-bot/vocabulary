@@ -30,7 +30,7 @@ async function renderCustomBooks() {
 
   $main().innerHTML = `
     <div class="card">
-      <div class="daily-top"><button class="btn" id="cb-back">‹ 更多</button><b>📓 自訂單字本</b></div>
+      <div class="daily-top"><button class="btn" id="cb-back">‹ 學習</button><b>📓 自訂單字本</b></div>
       <p class="hint-area">完全自己打內容的單字本（片語、成語、講義自己出）。和「群組」不同：群組是幫 6000 字貼標籤，單字本是自己打題目與答案。</p>
       <div class="btn-row">
         <input id="cb-new" class="answer-input" placeholder="新單字本名稱（如：二段考片語）" />
@@ -39,7 +39,7 @@ async function renderCustomBooks() {
     </div>
     <div id="cb-list">${books.length ? list : '<div class="card center">還沒有單字本，先新增一個吧</div>'}</div>`;
 
-  document.getElementById('cb-back').onclick = () => go('#home');
+  document.getElementById('cb-back').onclick = () => go('#learn');
   document.getElementById('cb-add').onclick = async () => {
     const name = document.getElementById('cb-new').value.trim();
     if (!name) return;

@@ -7,7 +7,7 @@ import { renderCalendar } from './daily.js';
 import { renderFlash } from './flashcards.js';
 import { getAllProfiles, getMeta, getProfile, openDB, putProfile, setMeta } from './db.js';
 import { loadGroupsIndex, loadRoots } from './grouping.js';
-import { renderHome, renderSixHub } from './home.js';
+import { renderHome, renderLearnHub, renderSixHub } from './home.js';
 import { renderLookup } from './lookupui.js';
 import { renderSettings } from './more.js';
 import { renderGroups, renderMyWords } from './mywords.js';
@@ -154,15 +154,22 @@ const ROUTES = {
   '#flash': renderFlash,
   '#settings': renderSettings,
   '#pics': renderPicCards, // 🖼️ 圖解記憶卡
+  '#learn': renderLearnHub, // 📚 學習分頁（第 4 步）
 };
 
 // 不在底部導覽的子頁：一律歸「首頁」分頁高亮（都從首頁大按鈕進出）
-const HOME_SUBPAGES = new Set(['#lookup', '#roots', '#groups', '#report', '#settings', '#more', '#six', '#yp', '#parent', '#manual', '#custombook', '#pics']);
+// 第 4 步：底部 4 分頁＝今天(#home)／學習(#learn)／測驗(#quiz)／單字總表(#mywords)，子頁歸到所屬分頁高亮
+const NAV_OF = {
+  '#calendar': '#home', '#report': '#home', '#settings': '#home', '#more': '#home', '#parent': '#home', '#manual': '#home',
+  '#six': '#learn', '#yp': '#learn', '#custombook': '#learn', '#pics': '#learn', '#lookup': '#learn', '#roots': '#learn', '#flash': '#learn',
+  '#scan': '#quiz', '#mistakes': '#quiz',
+  '#groups': '#mywords',
+};
 
 function route() {
   const hash = location.hash || '#home';
   const fn = ROUTES[hash] || renderHome;
-  const navHash = (hash === '#scan' || hash === '#mistakes') ? '#quiz' : HOME_SUBPAGES.has(hash) ? '#home' : hash;
+  const navHash = NAV_OF[hash] || hash;
   document.querySelectorAll('.nav-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.route === navHash);
   });

@@ -3,7 +3,8 @@
 import { go } from './app.js';
 import { detectNewBadges } from './badges.js';
 import { getTodayReviews } from './quiz.js';
-import { wordDayDone, ensureDayPlan, rolloverAutoPlans, trimTodayPlan } from './daily.js';
+import { getMistakes } from './mistakes.js';
+import { openDay, wordDayDone, ensureDayPlan, rolloverAutoPlans, trimTodayPlan } from './daily.js';
 import { getDailyLog, getDailyLogsByProfile, getDayPlan, getDueRecords, getManualGroupsByProfile, getRecordsByProfile } from './db.js';
 import { openWordDetail } from './mywords.js';
 import { celebrateBadges, setReportDate } from './reportui.js';
@@ -39,6 +40,7 @@ async function renderHome() {
   const reviewedToday = (log && log.reviewWords ? log.reviewWords.length : 0);
   const reviewTotal = due.length + reviewedToday;
 
+  const mistakeCount = Object.keys(await getMistakes(State.profile.id).catch(() => ({}))).length;
   const bar = (x, y) => `<div class="tb-bar"><i style="width:${y ? Math.round(x / y * 100) : 0}%"></i></div>`;
   const blk = (cls, go, ic, tt, sub, extra = '') =>
     `<button class="block-btn ${cls}${extra}" ${go ? `data-go="${go}"` : ''}>
@@ -58,39 +60,61 @@ async function renderHome() {
     </div>
 
     <div class="home-sec">
-      <h3>每天學習</h3>
-      <div class="block-grid">
-        ${blk('learn', '#calendar', '📅', '今天要學', '日曆／當日單字組', ' full')}
-        ${blk('test', '#quiz', '📝', '測驗複習', '複習・週月測・掃QR')}
-        ${blk('mywords', '#mywords', '📋', '我的字', '進度・群組')}
+      <h3>今天的任務</h3>
+      <div class="task-list">
+        <button class="task-row" id="t-learn"><span class="task-ic">📅</span>
+          <span class="task-txt"><b>今天要學</b><small>${learnTotal ? `${learnDone}/${learnTotal} 字完成` : '今天沒有排字'}${(State.profile.settings.dailySource || 'auto') === 'pics' ? '・圖解記憶卡' : ''}</small></span>
+          <span class="task-st ${learnTotal && learnDone >= learnTotal ? 'done' : ''}">${learnTotal && learnDone >= learnTotal ? '✔ 完成' : '開始 ›'}</span></button>
+        <button class="task-row" id="t-review"><span class="task-ic">🔁</span>
+          <span class="task-txt"><b>今日複習</b><small>${reviewTotal ? `${reviewedToday}/${reviewTotal} 字` : '今天沒有到期的字'}</small></span>
+          <span class="task-st ${reviewTotal && reviewedToday >= reviewTotal ? 'done' : ''}">${reviewTotal && reviewedToday >= reviewTotal ? '✔ 完成' : reviewTotal ? '開始 ›' : '—'}</span></button>
+        ${mistakeCount ? `<button class="task-row" id="t-mistake"><span class="task-ic">❌</span>
+          <span class="task-txt"><b>錯題本</b><small>${mistakeCount} 個字答錯過，可以重考</small></span>
+          <span class="task-st">看看 ›</span></button>` : ''}
       </div>
     </div>
 
     <div class="home-sec">
-      <h3>單字來源</h3>
-      <div class="block-grid">
-        ${blk('yp', '#yp', '📖', 'YP 單字書', '獨立專區・Level 3')}
-        ${blk('six', '#six', '📚', '學測6000', '字根字首等工具')}
-        ${blk('custom', '#custombook', '📓', '自訂單字本', '片語・講義')}
-        ${blk('lookup', '#lookup', '🔎', '查單字', '查6000或上網查')}
-        ${blk('pics', '#pics', '🖼️', '圖解記憶卡', '每天3個難字・諧音／字根圖卡', ' full')}
-      </div>
-    </div>
-
-    <div class="home-sec">
-      <h3>記錄設定</h3>
-      <div class="block-grid">
-        ${blk('report', '#report', '📊', '每日報告', '複製傳家長')}
-        ${blk('parent', '#parent', '👨‍👩‍👧', '家長專區', '排程・出題・列印')}
-        ${blk('settings', '#settings', '⚙️', '設定', '身分・級別・外觀・備份・提醒', ' full')}
+      <h3>常用</h3>
+      <div class="mini-grid">
+        <button class="mini-btn" data-go="#lookup">🔎<span>查單字</span></button>
+        <button class="mini-btn" data-go="#calendar">🗓<span>日曆</span></button>
+        <button class="mini-btn" data-go="#report">📊<span>每日報告</span></button>
+        <button class="mini-btn" data-go="#parent">👨‍👩‍👧<span>家長專區</span></button>
+        <button class="mini-btn" data-go="#settings">⚙️<span>設定</span></button>
       </div>
     </div>`;
 
-  $main().querySelectorAll('.block-btn[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
+  $main().querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
+  document.getElementById('t-learn').onclick = () => openDay(today);
+  document.getElementById('t-review').onclick = () => go('#quiz');
+  const tm = document.getElementById('t-mistake'); if (tm) tm.onclick = () => go('#mistakes');
   $main().querySelectorAll('.tb-cell[data-stat]').forEach((c) => { c.onclick = () => openStatDetail(c.dataset.stat); });
 
   // K-3：偵測並慶祝新解鎖的里程碑徽章
   try { const fresh = await detectNewBadges(State.profile.id); celebrateBadges(fresh); } catch (e) { /* 不影響首頁 */ }
+}
+
+// ============================================================
+// 📚 學習分頁（整合第 4 步）：所有單字來源集中在這裡
+// ============================================================
+function renderLearnHub() {
+  const blk = (go, ic, tt, sub, cls) =>
+    `<button class="block-btn ${cls}" data-go="${go}"><span class="blk-ic">${ic}</span>
+      <span class="blk-txt"><span class="blk-tt">${tt}</span><span class="blk-sub">${sub}</span></span></button>`;
+  $main().innerHTML = `
+    <div class="home-sec">
+      <h3>選一個地方學單字</h3>
+      <div class="block-grid">
+        ${blk('#pics', '🖼️', '圖解記憶卡', '諧音／字根圖卡・測驗・口說', 'pics full')}
+        ${blk('#yp', '📖', 'YP 單字書', '學校課本・Level 3', 'yp')}
+        ${blk('#six', '📚', '學測6000', '字根字首・查字', 'six')}
+        ${blk('#custombook', '📓', '自訂單字本', '片語・講義', 'custom')}
+        ${blk('#lookup', '🔎', '查單字', '查6000或上網查', 'lookup')}
+      </div>
+      <p class="hint-area" style="margin:10px 4px">學過的字都會進「單字總表」，到期自動排進「測驗」的複習。</p>
+    </div>`;
+  $main().querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
 }
 
 // ============================================================
@@ -100,8 +124,8 @@ async function renderHome() {
 function renderSixHub() {
   $main().innerHTML = `
     <div class="card">
-      <div class="daily-top"><button class="btn" id="six-back">‹ 首頁</button><b>📚 學測6000</b></div>
-      <p class="hint-area">學測必考 6000 單字的工具都在這裡。（YP 單字書是另一個獨立專區，在首頁「單字來源」裡）</p>
+      <div class="daily-top"><button class="btn" id="six-back">‹ 學習</button><b>📚 學測6000</b></div>
+      <p class="hint-area">學測必考 6000 單字的工具都在這裡。（YP 單字書是另一個獨立專區，在「學習」分頁裡）</p>
     </div>
     <div class="card">
       <div class="detail-list">
@@ -115,7 +139,7 @@ function renderSixHub() {
           <div class="row-meta"><span>›</span></div></div>
       </div>
     </div>`;
-  document.getElementById('six-back').onclick = () => go('#home');
+  document.getElementById('six-back').onclick = () => go('#learn');
   document.getElementById('six-roots').onclick = () => go('#roots');
   document.getElementById('six-lookup').onclick = () => go('#lookup');
 }
@@ -184,4 +208,4 @@ async function openStatDetail(kind) {
     row.onclick = () => { m.classList.remove('show'); setReportDate(row.dataset.date); go('#report'); };
   });
 }
-export { renderHome, renderSixHub, openStatDetail };
+export { renderHome, renderLearnHub, renderSixHub, openStatDetail };
