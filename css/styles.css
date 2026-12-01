@@ -632,3 +632,11 @@ body.gate .bottom-nav, body.gate #profile-switch { display: none; }
 .pp-chip.six { border-color: #818cf8; } .pp-chip.yp { border-color: #fb923c; } .pp-chip.pic { border-color: #f472b6; }
 .pp-chip.ng { border-color: #f87171; color: #b91c1c; } .pp-chip.ok { border-color: #4ade80; color: #15803d; }
 .pp-line { margin: 4px 0; line-height: 1.5; color: #334155; }
+
+/* 單字總表（整合第 3 步） */
+.mw-scope { display: flex; gap: 6px; margin: 6px 0; }
+.mw-scope .btn { flex: 1; }
+.mw-sum { margin: 0 12px 8px; padding: 8px 10px; background: #f1f5f9; border-radius: 10px; font-size: 13px; line-height: 1.6; color: #334155; }
+.src-mini { display: inline-block; font-size: 11px; padding: 0 5px; margin-right: 3px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; }
+.src-mini.six { border-color: #818cf8; color: #3730a3; } .src-mini.yp { border-color: #fb923c; color: #c2410c; }
+.src-mini.pic { border-color: #f472b6; color: #be185d; } .src-mini.own { border-color: #94a3b8; color: #475569; }

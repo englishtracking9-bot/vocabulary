@@ -10,7 +10,10 @@ import { displayCategory, forceMastered, newRecord, statusBadge } from './srs.js
 import { $main, State, refreshMastered, stageLegendHTML } from './state.js';
 import { addWordsToTag, createTag, deleteTag, getTags, renameTag, setWordTags, tagCounts, tagsOfWord } from './tags.js';
 import { esc, prettyDate, todayStr } from './util.js';
-import { getById } from './vocab.js';
+import { allWords, getById } from './vocab.js';
+import { getMistakes } from './mistakes.js';
+import { loadPicCards, picDayOf } from './piccards.js';
+import { ensureBooksLoaded, getBook, recordIdOf } from './ypbook.js';
 import { passportHTML } from './passport.js';
 import { attachCardHandlers, cardHTML } from './wordcard.js';
 
@@ -117,25 +120,81 @@ async function openGroupPicker(wordIds, mode, onDone) {
 // ============================================================
 // 我的單字（總表）
 // ============================================================
-const MyWordsFilter = { status: 'all', level: 'all', group: 'all', q: '', sort: 'recent' };
+const MyWordsFilter = { scope: 'mine', src: 'all', status: 'all', level: 'all', group: 'all', q: '', sort: 'recent' };
+
+// ============================================================
+// 單字總表（整合第 3 步）：所有來源（學測6000／YP／圖卡／自己查的）放在同一張表，
+// 用「範圍 × 來源 × 狀態」篩選；點字開單字護照。只讀資料。
+// ============================================================
+const Src = { yp: new Map(), ypLevels: [], pics: new Map(), mistakes: new Set(), ready: false };
+async function loadSources() {
+  await Promise.all([ensureBooksLoaded().catch(() => {}), loadPicCards().catch(() => {})]);
+  Src.yp.clear(); Src.pics.clear();
+  const book = getBook();
+  const lvs = new Set();
+  if (book) for (const lv of book.levels) for (const u of lv.units) for (const e of u.entries) {
+    const id = recordIdOf(e);
+    if (!Src.yp.has(id)) Src.yp.set(id, []);
+    Src.yp.get(id).push({ level: lv.level, unit: u.unit });
+    lvs.add(lv.level);
+  }
+  Src.ypLevels = [...lvs].sort((a, b) => a - b);
+  for (const e of allWords()) { const d = picDayOf(e.id); if (d != null) Src.pics.set(e.id, d); }
+  Src.mistakes = new Set(Object.keys(await getMistakes(State.profile.id).catch(() => ({}))));
+  Src.ready = true;
+}
+const isSix = (e) => !e.custom && e.level >= 1 && !String(e.id).startsWith('yp');
+function inSrc(e, src) {
+  if (src === 'all') return true;
+  if (src === 'six') return isSix(e);
+  if (src === 'yp') return Src.yp.has(e.id);
+  if (src.startsWith('yp')) { const lv = +src.slice(2); return (Src.yp.get(e.id) || []).some((x) => x.level === lv); }
+  if (src === 'pics') return Src.pics.has(e.id);
+  if (src === 'custom') return e.custom && !e.yp;
+  if (src === 'mistakes') return Src.mistakes.has(e.id);
+  return true;
+}
+function srcMini(e) {
+  const out = [];
+  if (isSix(e)) out.push('<span class="src-mini six">6000</span>');
+  const y = Src.yp.get(e.id); if (y) out.push(`<span class="src-mini yp">YP${y[0].level}</span>`);
+  const p = Src.pics.get(e.id); if (p != null) out.push(`<span class="src-mini pic">圖${p || '例'}</span>`);
+  if (e.custom && !e.yp) out.push('<span class="src-mini own">我查的</span>');
+  return out.join('');
+}
 const MyWordsSel = { on: false, ids: new Set() };
 const MyWordsView = { ids: [] }; // 目前篩選出的全部字（供「測這些字」）
 
 async function renderMyWords() {
   const recs = await getRecordsByProfile(State.profile.id);
   const tags = await getTags(State.profile.id);
+  await loadSources();
   $main().innerHTML = `
     <div class="card">
       <div class="mw-head">
-        <h2>我的單字（${recs.length}）</h2>
+        <h2>📒 單字總表</h2>
         <div class="btn-row" style="margin-top:0">
           <a class="btn sm" href="#mistakes">❌ 錯題本</a>
           <a class="btn sm" href="#groups" id="mw-groups">🏷 群組</a>
         </div>
       </div>
+      <div class="mw-scope">
+        <button class="btn sm ${MyWordsFilter.scope === 'mine' ? 'primary' : ''}" data-scope="mine">我學過的（${recs.length}）</button>
+        <button class="btn sm ${MyWordsFilter.scope === 'all' ? 'primary' : ''}" data-scope="all">全部字庫</button>
+      </div>
       <div class="filters">
+        <select id="f-src">
+          <option value="all">全部來源</option>
+          <option value="six">📚 學測6000</option>
+          <option value="yp">📖 YP 單字書（全部）</option>
+          ${Src.ypLevels.map((l) => `<option value="yp${l}">📖 YP Level ${l}</option>`).join('')}
+          <option value="pics">🎨 圖解記憶卡</option>
+          <option value="custom">✍️ 自己查的字</option>
+          <option value="mistakes">❌ 錯題本</option>
+        </select>
         <select id="f-status">
           <option value="all">全部狀態</option>
+          <option value="untouched">⚪ 還沒學過</option>
           <option value="new">🌱 未測驗</option>
           <option value="weak">🌿 學習中</option>
           <option value="mastered">🌳 已熟記</option>
@@ -171,6 +230,7 @@ async function renderMyWords() {
       </div>
       ${stageLegendHTML()}
     </div>
+    <div id="mw-sum" class="mw-sum"></div>
     <div id="mw-list"></div>`;
 
   const sEl = document.getElementById('f-status');
@@ -178,18 +238,28 @@ async function renderMyWords() {
   const gEl = document.getElementById('f-group');
   const sortEl = document.getElementById('f-sort');
   const qEl = document.getElementById('f-q');
+  const srcEl = document.getElementById('f-src');
+  srcEl.value = MyWordsFilter.src;
   sEl.value = MyWordsFilter.status; lEl.value = MyWordsFilter.level;
   gEl.value = MyWordsFilter.group; sortEl.value = MyWordsFilter.sort; qEl.value = MyWordsFilter.q;
 
   const update = () => {
+    MyWordsFilter.src = srcEl.value;
     MyWordsFilter.status = sEl.value;
+    // 選「還沒學過」一定要看全部字庫
+    if (sEl.value === 'untouched' && MyWordsFilter.scope !== 'all') { MyWordsFilter.scope = 'all'; renderMyWords(); return; }
     MyWordsFilter.level = lEl.value;
     MyWordsFilter.group = gEl.value;
     MyWordsFilter.sort = sortEl.value;
     MyWordsFilter.q = qEl.value.trim().toLowerCase();
     drawMyWords(recs);
   };
-  [sEl, lEl, gEl, sortEl].forEach((e) => e.onchange = update);
+  [srcEl, sEl, lEl, gEl, sortEl].forEach((e) => e.onchange = update);
+  document.querySelectorAll('[data-scope]').forEach((b) => b.onclick = () => {
+    MyWordsFilter.scope = b.dataset.scope;
+    if (MyWordsFilter.scope === 'mine' && MyWordsFilter.status === 'untouched') MyWordsFilter.status = 'all';
+    renderMyWords();
+  });
   qEl.oninput = update;
 
   document.getElementById('mw-select').onclick = () => {
@@ -204,7 +274,7 @@ async function renderMyWords() {
     else if (MyWordsFilter.group !== 'all') {
       const tagSel = document.getElementById('f-group');
       name = (tagSel.options[tagSel.selectedIndex].text || '群組').replace('🏷 ', '');
-    } else name = `我的單字（${ids.length}）`;
+    } else name = `單字總表（${ids.length}）`;
     openTestTypePicker(ids, name, 'mywords');
   };
   document.getElementById('mw-flash').onclick = () => {
@@ -227,11 +297,30 @@ async function renderMyWords() {
   drawMyWords(recs);
 }
 
+const UNTOUCHED = { status: 'untouched', attempts: 0, correct: 0, addedAt: 0, due: Infinity };
 function drawMyWords(recs) {
-  let rows = recs.map((r) => ({ rec: r, entry: getById(r.wordId) })).filter((x) => x.entry);
+  let rows;
+  if (MyWordsFilter.scope === 'all') {
+    const recMap = new Map(recs.map((r) => [r.wordId, r]));
+    rows = allWords().map((e) => ({ rec: recMap.get(e.id) || UNTOUCHED, entry: e }));
+  } else {
+    rows = recs.map((r) => ({ rec: r, entry: getById(r.wordId) })).filter((x) => x.entry);
+  }
+  if (MyWordsFilter.src !== 'all') rows = rows.filter((x) => inSrc(x.entry, MyWordsFilter.src));
+
+  // 這個來源的學習概況（狀態篩選前）
+  const cat = (r) => (r.status === 'untouched' ? 'untouched' : displayCategory(r.status));
+  const cnt = { untouched: 0, new: 0, weak: 0, mastered: 0, proficient: 0 };
+  rows.forEach((x) => { cnt[cat(x.rec)]++; });
+  const sumEl = document.getElementById('mw-sum');
+  if (sumEl) {
+    const tot = rows.length, learned = tot - cnt.untouched;
+    sumEl.innerHTML = `<b>${tot}</b> 字${MyWordsFilter.scope === 'all' ? `，學過 <b>${learned}</b>（${tot ? Math.round(learned / tot * 100) : 0}%）` : ''}：
+      ${MyWordsFilter.scope === 'all' ? `⚪ 還沒學 ${cnt.untouched}　` : ''}🌱 未測 ${cnt.new}　🌿 學習中 ${cnt.weak}　🌳 已熟記 ${cnt.mastered}　🌲 穩固 ${cnt.proficient}`;
+  }
 
   if (MyWordsFilter.status !== 'all')
-    rows = rows.filter((x) => displayCategory(x.rec.status) === MyWordsFilter.status);
+    rows = rows.filter((x) => cat(x.rec) === MyWordsFilter.status);
   if (MyWordsFilter.level !== 'all')
     rows = rows.filter((x) => String(x.entry.level) === MyWordsFilter.level);
   if (MyWordsFilter.group !== 'all')
@@ -241,7 +330,7 @@ function drawMyWords(recs) {
     rows = rows.filter((x) => x.entry.word.toLowerCase().includes(q) || (x.entry.zh || '').includes(q));
   }
 
-  if (MyWordsFilter.sort === 'recent') rows.sort((a, b) => b.rec.addedAt - a.rec.addedAt);
+  if (MyWordsFilter.sort === 'recent') rows.sort((a, b) => (b.rec.addedAt || 0) - (a.rec.addedAt || 0));
   else if (MyWordsFilter.sort === 'errors')
     rows.sort((a, b) => (b.rec.attempts - b.rec.correct) - (a.rec.attempts - a.rec.correct));
   else if (MyWordsFilter.sort === 'due') rows.sort((a, b) => a.rec.due - b.rec.due);
@@ -255,7 +344,7 @@ function drawMyWords(recs) {
   list.innerHTML = rows.slice(0, 300).map((x) => {
     const r = x.rec, e = x.entry;
     const acc = r.attempts ? Math.round((r.correct / r.attempts) * 100) : 0;
-    const dueStr = r.attempts ? prettyDate(todayStr(new Date(r.due))) : '—';
+    const dueStr = r.attempts && r.due < 9e12 ? prettyDate(todayStr(new Date(r.due))) : '—';
     const check = sel ? `<input type="checkbox" class="mw-chk" ${MyWordsSel.ids.has(e.id) ? 'checked' : ''}/> ` : '';
     return `<div class="row ${sel ? 'selrow' : ''}" data-id="${e.id}">
       <div class="row-main">
@@ -263,10 +352,9 @@ function drawMyWords(recs) {
         <span class="row-zh">${esc(e.zh)}</span>
       </div>
       <div class="row-meta">
-        <span>${e.level === 0 ? '我查的字' : 'Lv' + e.level}</span>
-        <span>${statusBadge(r.status)}</span>
-        <span>到期 ${dueStr}</span>
-        <span>答對率 ${acc}%</span>
+        <span>${srcMini(e)}${e.level ? ' Lv' + e.level : ''}</span>
+        <span>${r.status === 'untouched' ? '⚪ 還沒學' : statusBadge(r.status)}</span>
+        ${r.attempts ? `<span>到期 ${dueStr}</span><span>答對率 ${acc}%</span>` : ''}
       </div>
     </div>`;
   }).join('') + (rows.length > 300 ? `<div class="card center">（僅顯示前 300 筆，請用篩選縮小範圍）</div>` : '');
