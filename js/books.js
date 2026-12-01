@@ -244,7 +244,7 @@ async function cbTestSubmit() {
     try {
       const { entry } = await createCustomWord(State.profile, en.answer, { zh: en.prompt });
       await recordAnswer(State.profile, entry, correct, false, false, Date.now(),
-        { input: val, answer: en.answer, kind: 'spelling' });
+        { input: val, answer: en.answer, kind: 'spelling', src: 'book' });
       await refreshMastered();
     } catch (e) { await cbLogAnswer(correct); }
   } else {

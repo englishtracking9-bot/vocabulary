@@ -5,7 +5,8 @@
 
 import { go } from './app.js';
 import { speak } from './lookup.js';
-import { $main, State } from './state.js';
+import { $main, State, refreshMastered } from './state.js';
+import { recordAnswer } from './quiz.js';
 import { saveTestResult } from './tests.js';
 import { esc, shuffle } from './util.js';
 import { checkAnswer, getById } from './vocab.js';
@@ -115,6 +116,10 @@ function check(t) {
   if (ok) t.correct++;
   else t.wrong.push({ wordId: q.id, kind: q.kind === 'spell' ? 'spell' : 'sentence', input: val, answer });
   savePicItem(q.id, q.kind, { ok, input: val });
+  // 整合第 1 步：圖卡作答也計入 6000 學習紀錄（熟練度、複習排程、錯題本、作答履歷）
+  recordAnswer(State.profile, q.e, ok, false, false, Date.now(),
+    { input: val, answer, kind: q.kind === 'spell' ? 'spelling' : 'sentence', src: 'pics' })
+    .then(() => refreshMastered()).catch((e) => console.warn('寫入學習紀錄失敗', e));
   const banner = ok
     ? `<div class="result ok">✅ ${q.kind === 'spell' ? '答對了！' : '完全正確！'}</div>`
     : (q.kind === 'spell'
@@ -200,7 +205,7 @@ function renderSpeak(s) {
     </div>`);
   document.getElementById('sp-quit').onclick = () => { stopAll(); backTo(); };
   // 聽示範時才顯示英文句子；開始錄音就藏起來（要背，不是照著唸）
-  const reveal = () => { document.getElementById('sp-target').style.display = ''; };
+  const reveal = () => { document.getElementById('sp-target').style.display = ''; s.demoUsed = true; };
   document.getElementById('sp-demo').onclick = () => { reveal(); speak(it.c.example); };
   document.getElementById('sp-slow').onclick = () => { reveal(); speakSlow(it.c.example); };
   if (!supported) return;
@@ -212,8 +217,12 @@ function renderSpeak(s) {
       s.scores.push(r);
       if (r.total < SPEAK_PASS) s.wrong.push({ wordId: it.id, kind: 'sentence', input: r.transcript || '(沒有聽到)', answer: it.c.example });
       savePicItem(it.id, 'speak', { total: r.total, pronunciation: r.pronunciation, completeness: r.completeness, prosody: r.prosody, transcript: r.transcript });
+      // 整合第 1 步：口說也計入 6000 學習紀錄（80 分以上算答對；先聽過示範算「有提示」）
+      recordAnswer(State.profile, it.e, r.total >= SPEAK_PASS, !!s.demoUsed, false, Date.now(),
+        { input: r.transcript || '(沒有聽到)', answer: it.c.example, kind: 'speak', src: 'speak' })
+        .then(() => refreshMastered()).catch((e) => console.warn('寫入學習紀錄失敗', e));
     }
-    s.pending = null; s.idx++; renderSpeak(s); window.scrollTo(0, 0);
+    s.pending = null; s.demoUsed = false; s.idx++; renderSpeak(s); window.scrollTo(0, 0);
   };
 }
 

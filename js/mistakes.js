@@ -11,7 +11,7 @@ import { getById } from './vocab.js';
 import { openYpTypePicker, startYpTest } from './ypbook.js';
 
 const MistakeFilter = { kind: 'all', level: 'all' };
-const KIND_ZH = { spelling: '拼字', meaning: '看英文答中文', free: '自由作答', sentence: '造句', book: '單字本' };
+const KIND_ZH = { spelling: '拼字', meaning: '看英文答中文', free: '自由作答', sentence: '造句', book: '單字本', speak: '口說' };
 
 async function getMistakes(pid) { return (await getMeta(`mistakes::${pid}`)) || {}; }
 

@@ -598,7 +598,7 @@ async function dailySpellingSubmit() {
   const correct = checkAnswer(e, input.value);
   const secondTry = Daily.spellSession.wasWrongBefore(e.id);
   await recordAnswer(State.profile, e, correct, Daily.usedHint, secondTry, Date.now(),
-    { input: input.value, answer: e.answerKeys[0], kind: 'spelling' });
+    { input: input.value, answer: e.answerKeys[0], kind: 'spelling', src: 'daily' });
 
   // 記錄當日拼字結果
   Daily.plan.progress[e.id] = Daily.plan.progress[e.id] || {};
@@ -695,7 +695,7 @@ async function dailySentenceSubmit() {
 
   // 回寫 SM-2（造句也是一次提取練習）
   await recordAnswer(State.profile, e, res.correct, false, false, Date.now(),
-    { input: val, answer: sense.example, kind: 'sentence' });
+    { input: val, answer: sense.example, kind: 'sentence', src: 'daily' });
   Daily.plan.progress[e.id] = Daily.plan.progress[e.id] || {};
   Daily.plan.progress[e.id].sentence = res.correct ? 'correct' : 'wrong';
   Daily.plan.updatedAt = Date.now();

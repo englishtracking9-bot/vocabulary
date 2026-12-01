@@ -658,7 +658,7 @@ async function ypSubmit() {
       <div class="sent-block"><b>你的句子</b><div class="sent-line">${res.userHtml}</div></div>
       <div class="sent-block"><b>正確例句</b><div class="sent-line">${res.standardHtml}</div></div></div>`;
   }
-  await recordAnswer(State.profile, recordTarget(e), correct, false, false, Date.now(), { input: val, answer, kind: it.kind });
+  await recordAnswer(State.profile, recordTarget(e), correct, false, false, Date.now(), { input: val, answer, kind: it.kind, src: 'yp' });
   await markYpTested(State.profile.id, e.id, it.kind);
   await refreshMastered();
   // 累積本次測驗結果（供 YP 完成碼）：flags bit0 拼字測/1 拼字對/2 造句測/3 造句對
@@ -733,7 +733,7 @@ async function finalizeMeaning(boxState) {
   const correct = boxState.every((s) => s.verdict === 'ok');
   const answerStr = boxState.map((s) => s.box.display).join('；');
   const inputStr = boxState.map((s) => s.input || '(空白)').join('；');
-  await recordAnswer(State.profile, recordTarget(e), correct, !!t.hintUsed, false, Date.now(), { input: inputStr, answer: answerStr, kind: 'meaning' });
+  await recordAnswer(State.profile, recordTarget(e), correct, !!t.hintUsed, false, Date.now(), { input: inputStr, answer: answerStr, kind: 'meaning', src: 'yp' });
   await markYpTested(State.profile.id, e.id, 'meaning');
   await refreshMastered();
   t.results[e.id] = (t.results[e.id] || 0) | (16 | (correct ? 32 : 0)); // bit4 意思測 / bit5 意思對
@@ -901,7 +901,7 @@ async function finalizeFree(st, correct) {
   const t = YpTest; const e = t.items[t.idx].e;
   const answerStr = st.boxes.map((b) => `${b.pos || ''}${b.display}`).filter(Boolean).join('；');
   const inputStr = st.groups.map((g) => `${g.pos || ''} ${g.zh || ''}`.trim()).filter(Boolean).join('；') || '(空白)';
-  await recordAnswer(State.profile, recordTarget(e), correct, !!t.hintUsed, false, Date.now(), { input: inputStr, answer: answerStr, kind: 'free' });
+  await recordAnswer(State.profile, recordTarget(e), correct, !!t.hintUsed, false, Date.now(), { input: inputStr, answer: answerStr, kind: 'free', src: 'yp' });
   await markYpTested(State.profile.id, e.id, 'free');
   await refreshMastered();
   t.results[e.id] = (t.results[e.id] || 0) | (64 | (correct ? 128 : 0)); // bit6 自由測 / bit7 自由對

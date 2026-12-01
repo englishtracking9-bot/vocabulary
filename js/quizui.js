@@ -359,7 +359,7 @@ async function testSubmit() {
     correct = checkAnswer(e, val);
     answer = e.answerKeys[0];
     await recordAnswer(State.profile, e, correct, false, false, Date.now(),
-      { input: val, answer, kind: 'spelling' });
+      { input: val, answer, kind: 'spelling', src: 'test' });
     banner = correct ? `<div class="result ok">✅ 答對了！</div>`
       : `<div class="result no">❌ 答錯，你寫「${esc(val) || '(空白)'}」，正解：<b>${esc(answer)}</b></div>`;
   } else {
@@ -372,7 +372,7 @@ async function testSubmit() {
     correct = res.correct;
     answer = sense.example;
     await recordAnswer(State.profile, e, correct, false, false, Date.now(),
-      { input: val, answer, kind: 'sentence' });
+      { input: val, answer, kind: 'sentence', src: 'test' });
     banner = correct ? `<div class="result ok">✅ 完全正確！</div>`
       : `<div class="result no">❌ 有些地方不一樣</div>`;
     detail = `<div class="card">
@@ -592,7 +592,7 @@ async function doSubmit() {
   const secondTry = State.session.wasWrongBefore(entry.id);
 
   await recordAnswer(State.profile, entry, correct, State.usedHint, secondTry, Date.now(),
-    { input: val, answer: entry.answerKeys[0], kind: 'spelling' });
+    { input: val, answer: entry.answerKeys[0], kind: 'spelling', src: 'review' });
 
   if (correct) State.session.advance();
   else State.session.requeueCurrent();

@@ -10,7 +10,7 @@
 
 import { getSupabase } from './cloud.js';
 import { runSync, syncStatusText } from './sync.js';
-import { getAllProfiles, getMeta, getRecordsByProfile, setMeta } from './db.js';
+import { getAllProfiles, getMeta, getRecordsByProfile, putProfile, setMeta } from './db.js';
 import { $main } from './state.js';
 import { esc } from './util.js';
 
@@ -115,17 +115,18 @@ export async function linkScreen({ fromSettings = false } = {}) {
     const byName = profiles.find((p) => String(p.name).trim().toLowerCase() === (idt.guessName || idt.label.toLowerCase()));
     return byName ? byName.id : '';
   };
-  const opts = (sel) => `<option value="">（這台裝置沒有）</option>` + profiles.map((p) =>
-    `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}（${counts[p.id]} 筆紀錄）</option>`).join('');
+  const opts = (sel, label) => `<option value="">（這台裝置沒有，不同步）</option>` + profiles.map((p) =>
+    `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}（${counts[p.id]} 筆紀錄）</option>`).join('')
+    + `<option value="__new__">＋ 在這台裝置新增「${esc(label)}」（從雲端下載紀錄）</option>`;
 
   return new Promise((resolve) => {
     $main().innerHTML = `
       <div class="card acct-card">
         <h2>📱 這台裝置是誰的紀錄？</h2>
-        <p class="hint-area">每台裝置只要設定一次。請對照名稱和紀錄筆數，選出這台裝置上「誰是誰」。名稱不一樣沒關係，選對就好；這台裝置沒有那個人的紀錄，就選「這台裝置沒有」。</p>
+        <p class="hint-area">每台裝置只要設定一次。請對照名稱和紀錄筆數，選出這台裝置上「誰是誰」。名稱不一樣沒關係，選對就好。這台裝置沒有那個人、但想在這台練習（例如在平板上用 LC），就選「＋ 在這台裝置新增」，會自動從雲端下載他的紀錄。</p>
         ${CLOUD_IDENTITIES.map((idt) => `
           <label class="acct-link"><b>${esc(idt.label)}</b>
-            <select class="answer-input" data-idt="${idt.key}">${opts(guess(idt))}</select>
+            <select class="answer-input" data-idt="${idt.key}">${opts(guess(idt), idt.label)}</select>
           </label>`).join('')}
         <div id="lk-msg"></div>
         <div class="btn-row">
@@ -146,8 +147,19 @@ export async function linkScreen({ fromSettings = false } = {}) {
           document.getElementById('lk-msg').innerHTML = `<p class="pq-fb ng">「${esc(label)}」和「${esc(used.get(v))}」選到同一個身分了，請改一下。</p>`;
           return;
         }
-        if (v) used.set(v, label);
+        if (v && v !== '__new__') used.set(v, label);
         links[sel.dataset.idt] = v;
+      }
+      // 「在這台裝置新增」：建立空白身分，之後同步會把雲端紀錄（含設定）下載進來
+      for (const [key, v] of Object.entries(links)) {
+        if (v !== '__new__') continue;
+        const label = CLOUD_IDENTITIES.find((i) => i.key === key).label;
+        const np = {
+          id: `user-${Date.now()}-${key}`, name: label,
+          settings: { dailyNewLimit: 15, levels: [4, 5, 6], priorityLevels: [4, 5, 6], reminderTime: '19:30', reminderOn: false },
+        };
+        await putProfile(np);
+        links[key] = np.id;
       }
       await setMeta('cloudLinks', links);
       gateOn(false);
@@ -193,7 +205,7 @@ export function wireAccountCard(rerender) {
     location.reload(); // 重新啟動，讓背景同步開始
   };
   const link = document.getElementById('acct-link');
-  if (link) link.onclick = async () => { const ok = await linkScreen({ fromSettings: true }); if (ok) await runSync('relink'); rerender(); };
+  if (link) link.onclick = async () => { const ok = await linkScreen({ fromSettings: true }); if (ok) { await runSync('relink'); location.reload(); } else rerender(); };
   const sy = document.getElementById('acct-sync');
   if (sy) sy.onclick = async () => {
     sy.disabled = true; sy.textContent = '同步中…';

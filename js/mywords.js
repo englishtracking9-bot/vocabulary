@@ -284,6 +284,17 @@ function drawMyWords(recs) {
   });
 }
 
+// 作答履歷（整合第 1 步）：最近幾次在哪裡、哪種題、對錯
+const HIST_SRC = { daily: '每日學習', review: '複習', test: '測驗中心', yp: 'YP 課本', pics: '圖卡測驗', speak: '口說', book: '單字本', other: '其他' };
+const HIST_KIND = { spelling: '拼字', sentence: '句子', meaning: '英翻中', free: '自由作答', speak: '口說', book: '單字本' };
+function histHTML(rec) {
+  const h = (rec && Array.isArray(rec.hist)) ? rec.hist.slice(-8).reverse() : [];
+  if (!h.length) return '';
+  const d = (t) => { const x = new Date(t); return `${x.getMonth() + 1}/${x.getDate()}`; };
+  return `<div class="hist-box"><b>最近作答</b>${h.map((x) =>
+    `<div class="hist-row"><span>${d(x.t)}</span><span>${esc(HIST_SRC[x.s] || x.s)}</span><span>${esc(HIST_KIND[x.k] || x.k || '')}</span><span class="${x.ok ? 'ok' : 'ng'}">${x.ok ? '✔' : '✘'}</span></div>`).join('')}</div>`;
+}
+
 async function openWordDetail(wordId) {
   await refreshMastered();
   const entry = getById(wordId);
@@ -295,6 +306,7 @@ async function openWordDetail(wordId) {
     <div class="modal-box">
       ${cardHTML(entry, dict)}
       <div class="row-meta">狀態：${rec ? statusBadge(rec.status) : '未加入'}　答對率：${rec && rec.attempts ? Math.round(rec.correct / rec.attempts * 100) : 0}%</div>
+      ${histHTML(rec)}
       ${entry.custom ? `
       <div class="btn-row">
         <input id="md-zh" class="answer-input" placeholder="補／改中文意思" value="${esc(entry.zh || '')}" />

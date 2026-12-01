@@ -6,7 +6,7 @@ import {
   getRecord, putRecord, getDailyLog, putDailyLog, dailyKey, getMeta, setMeta,
 } from './db.js';
 import { wordsByLevels } from './vocab.js';
-import { newRecord, applyAnswer, hasStudied, isMasteredFamily } from './srs.js';
+import { newRecord, applyAnswer, appendHistory, hasStudied, isMasteredFamily } from './srs.js';
 import { shuffle, interleave, todayStr } from './util.js';
 
 // 建立今日出題佇列。回傳 [{wordId, level, kind}]
@@ -110,7 +110,8 @@ export class Session {
 }
 
 // 記錄一次作答，更新 SM-2 紀錄與每日紀錄。回傳更新後的 rec。
-// logMeta（可選）：{ input, answer, kind } 供每日報告明細顯示（答錯內容、正確答案）。
+// logMeta（可選）：{ input, answer, kind, src } 供每日報告明細顯示（答錯內容、正確答案）；
+// src＝在哪裡作答（寫進該字的作答履歷，見 srs.js appendHistory）。全系統所有作答都走這裡。
 export async function recordAnswer(profile, entry, correct, usedHint, secondTry, now = Date.now(), logMeta = null) {
   let quality;
   if (!correct) quality = 'again';
@@ -121,7 +122,9 @@ export async function recordAnswer(profile, entry, correct, usedHint, secondTry,
   if (!rec) rec = newRecord(profile.id, entry.id, entry.level, now);
   const wasNew = !hasStudied(rec);
 
-  applyAnswer(rec, quality, now);
+  const src = (logMeta && logMeta.src) || '';
+  applyAnswer(rec, quality, now, { oncePerDay: src === 'pics' || src === 'speak' });
+  appendHistory(rec, { src: (logMeta && logMeta.src) || 'other', kind: (logMeta && logMeta.kind) || 'spelling', ok: correct }, now);
   await putRecord(rec);
 
   await updateDailyLog(profile.id, entry.id, wasNew, correct, now, logMeta);

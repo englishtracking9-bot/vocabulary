@@ -40,11 +40,31 @@ export function newRecord(profileId, wordId, level, now = Date.now()) {
   };
 }
 
+// 作答履歷（整合第 1 步）：每個字記住最近 40 次作答「什麼時候、在哪裡、哪種題、對錯」
+// src：daily 每日學習／review 複習／test 測驗中心／yp YP 課本／pics 圖卡測驗／speak 口說／book 自訂單字本
+export const HIST_MAX = 40;
+export function appendHistory(rec, { src = 'other', kind = '', ok = false } = {}, now = Date.now()) {
+  const h = Array.isArray(rec.hist) ? rec.hist : [];
+  h.push({ t: now, s: src, k: kind, ok: ok ? 1 : 0 });
+  rec.hist = h.slice(-HIST_MAX);
+  return rec;
+}
+
 // 依 SM-2 更新紀錄。quality: 'good' | 'hard' | 'again'
 // 回傳更新後的 rec（就地修改並回傳）
 // 間隔成長：第1次對→1天；第2次對→6天；之後→前一間隔×ef（典型 1→6→15→37→92）。
-export function applyAnswer(rec, quality, now = Date.now()) {
+// opts.oncePerDay：同一天已經「前進一格」的字，這次答對只記答對次數、不再前進
+//   （圖卡測驗／口說會在同一回合連考同一個字，避免一天內就被推到已熟記）
+export function applyAnswer(rec, quality, now = Date.now(), opts = {}) {
   const q = QUALITY[quality];
+  if (quality !== 'again' && opts.oncePerDay && rec.lastStepAt && dayStart(rec.lastStepAt) === dayStart(now)) {
+    rec.attempts += 1;
+    rec.correct += 1;
+    rec.lastResult = 'correct';
+    rec.status = computeStatus(rec);
+    rec.updatedAt = now;
+    return rec;
+  }
   rec.attempts += 1;
 
   if (quality === 'again') {
@@ -72,6 +92,7 @@ export function applyAnswer(rec, quality, now = Date.now()) {
     rec.ef = Math.max(1.3, rec.ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
     // 對齊到「到期日 00:00」：今天學的字 interval=1 → 隔天整天都會被排入複習。
     rec.due = dayStart(now) + rec.interval * DAY_MS;
+    rec.lastStepAt = now; // 這次有「前進一格」
 
     rec.status = computeStatus(rec);
   }
