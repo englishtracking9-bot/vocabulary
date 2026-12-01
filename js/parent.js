@@ -4,6 +4,8 @@ import { go } from './app.js';
 import { renderCalendar } from './daily.js';
 import { getAllProfiles, getMeta, getProfile, getRecordsByProfile, putManualGroup, setMeta } from './db.js';
 import { deviceRoleNoteHTML } from './more.js';
+import { dashboardHTML } from './dashboard.js';
+import { runSync } from './sync.js';
 import { decodeCompletion, decodeSync, encodableIds, encodeWordIds, extractCodes } from './paircode.js';
 import { copyToClipboard } from './report.js';
 import { KIND_LABEL, buildMonthSchedule, regenerateDay, regroupDay } from './schedule.js';
@@ -281,8 +283,10 @@ async function renderParentZone() {
   const doneSet = new Set(doneList);
   const lvls = (s.levels && s.levels.length) ? s.levels : [4, 5, 6];
   const remaining = wordsByLevels(lvls).filter((e) => !doneSet.has(e.id)).length;
+  const dash = await dashboardHTML().catch((e) => { console.warn('儀表板', e); return ''; });
 
   $main().innerHTML = `
+    ${dash}
     <div class="card">
       <h2>👨‍👩‍👧 家長專區</h2>
       <div>出題對象：</div>
@@ -340,6 +344,8 @@ async function renderParentZone() {
       <p class="hint-area">臨時自選一批字排到日曆某天（不走月排程）。</p>
       <button class="btn" id="pz-manual">開啟手動出題</button>
     </div>`;
+  const dbSync = document.getElementById('db-sync');
+  if (dbSync) dbSync.onclick = async () => { dbSync.disabled = true; dbSync.textContent = '同步中…'; try { await runSync('dashboard'); } catch (e) { /* 離線就用本機資料 */ } renderParentZone(); };
 
   // 出題對象切換（persist，下次開家長專區記得上次選誰）
   document.querySelectorAll('[data-tg]').forEach((b) => {
